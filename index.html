@@ -345,14 +345,43 @@ window.submitProfile = async function(e) {
     return;
   }
 
+   const fName = document.getElementById('rFirstName').value.trim();
+  const lName = document.getElementById('rLastName').value.trim();
+  const dob = document.getElementById('rDob').value;
+  const city = document.getElementById('rCity').value.trim();
+
+  if (!fName || !lName || !dob || !city) {
+    alert("ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾ ਨਾਮ, ਆਖਰੀ ਨਾਮ, ਜਨਮ ਮਿਤੀ ਅਤੇ ਸ਼ਹਿਰ ਜ਼ਰੂਰ ਭਰੋ।");
+    return;
+  }
+
+  // ਜਨਮ ਮਿਤੀ ਤੋਂ ਸਹੀ ਉਮਰ ਦਾ ਹਿਸਾਬ
+  const today = new Date();
+  const birthDate = new Date(dob);
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+
+  // 18 ਸਾਲ ਤੋਂ ਘੱਟ ਉਮਰ ਦੀ ਰੋਕ
+  if (age < 18) {
+    alert("⚠️ ਮਾਫ਼ ਕਰਨਾ! ਇਸ ਵੈੱਬਸਾਈਟ 'ਤੇ ਰਜਿਸਟਰ ਕਰਨ ਲਈ ਘੱਟੋ-ਘੱਟ ਉਮਰ 18 ਸਾਲ ਹੋਣੀ ਲਾਜ਼ਮੀ ਹੈ।");
+    return;
+  }
+
   btn.innerText = "ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...";
   btn.disabled = true;
 
   try {
     await addDoc(collection(db, "profiles"), {
       g: document.getElementById('rGender').value,
-      n: document.getElementById('rName').value.trim(),
-      m: document.getElementById('rMeta').value.trim(),
+      firstName: fName,
+      lastName: lName,
+      n: `${fName} ${lName}`,
+      dob: dob,
+      city: city,
+      m: `${age} Yrs • ${city}`,
       e: document.getElementById('rEdu').value,
       d: document.getElementById('rDegree').value.trim(),
       l: document.getElementById('rLoc').value,
@@ -376,15 +405,6 @@ window.submitProfile = async function(e) {
   }
 };
 
-window.adminLogin = function() {
-  const pwd = prompt("ਐਡਮਿਨ ਪਾਸਵਰਡ ਭਰੋ (Admin Password):");
-  if (pwd === "punjabi786") {
-    document.getElementById('admPanel').classList.add('open');
-    loadFromFirebase();
-  } else if (pwd !== null) {
-    alert("❌ ਗਲਤ ਪਾਸਵਰਡ! ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ ਦਾ ਮਾਲਕ ਹੀ ਇਸ ਨੂੰ ਖੋਲ੍ਹ ਸਕਦਾ ਹੈ।");
-  }
-};
 
 window.toggleGlobalMode = async function() {
   paid = !paid;
