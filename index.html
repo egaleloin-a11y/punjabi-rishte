@@ -221,6 +221,10 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
         <textarea id="rPref" rows="2" placeholder="ਕਿਸ ਤਰ੍ਹਾਂ ਦਾ ਜੀਵਨ ਸਾਥੀ ਚਾਹੀਦਾ ਹੈ? (Partner Preference)"></textarea>
         <input type="text" id="rIdDoc" placeholder="🛡️ ID ਪਰੂਫ਼ ਨੰਬਰ (Aadhaar / Passport Last 4 Digits - ਸਿਰਫ਼ ਐਡਮਿਨ ਲਈ)">
+                <label class="f-lbl">📸 ਆਪਣੀਆਂ ਫੋਟੋਆਂ ਚੁਣੋ (ਘੱਟੋ-ਘੱਟ 2, ਵੱਧ ਤੋਂ ਵੱਧ 3 ਫੋਟੋਆਂ):</label>
+        <input type="file" id="rPhotos" accept="image/*" multiple style="background:#fff;padding:6px">
+        <div id="photoPreview" style="display:flex;gap:8px;margin-bottom:8px"></div>
+
       </div>
 
       <input type="text" id="rPhone" required placeholder="ਮੋਬਾਈਲ ਨੰਬਰ (WhatsApp) ਜਾਂ ਈਮੇਲ (ਗੁਪਤ ਰਹੇਗਾ)">
@@ -289,6 +293,43 @@ window.setG = function(x) {
   render();
 };
 
+// ਫੋਟੋ ਨੂੰ ਛੋਟਾ (Compress) ਕਰਨ ਵਾਲਾ ਫੰਕਸ਼ਨ
+function compressImage(file) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 450;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+// ਫੋਟੋ ਚੁਣਨ 'ਤੇ ਪ੍ਰੀਵਿਊ ਦਿਖਾਉਣਾ
+document.getElementById('rPhotos').addEventListener('change', async function() {
+  const prev = document.getElementById('photoPreview');
+  prev.innerHTML = '';
+  if (this.files.length > 3) {
+    alert("⚠️ ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ 3 ਫੋਟੋਆਂ ਹੀ ਚੁਣ ਸਕਦੇ ਹੋ!");
+    this.value = '';
+    return;
+  }
+  for (const file of this.files) {
+    const url = await compressImage(file);
+    prev.innerHTML += `<img src="${url}" style="width:55px;height:65px;object-fit:cover;border-radius:6px;border:1px solid #8b0d32">`;
+  }
+});
+
 window.render = function() {
   const list = document.getElementById('list');
   const ef = document.getElementById('eduF').value;
@@ -299,33 +340,41 @@ window.render = function() {
 
   f.forEach(x => {
     const icon = x.i || (x.g === 'girl' ? '👩' : '🧔');
-    const b = paid
-      ? `<button onclick="alert('ਸੰਪਰਕ ਕਰਨ ਲਈ ਉੱਪਰ ਦਿੱਤੇ ਮੈਂਬਰਸ਼ਿਪ ਪਲਾਨ ਲਓ।')" class="c-btn p">🔒 ਪਲਾਨ ਲਓ</button>`
-      : `<button onclick="alert('ਰਿਸ਼ਤੇ ਦੀ ਬੇਨਤੀ ਭੇਜ ਦਿੱਤੀ ਗਈ ਹੈ! ਐਡਮਿਨ ਜਲਦ ਸੰਪਰਕ ਕਰਵਾਏਗਾ।')" class="c-btn">💌 ਰਿਸ਼ਤੇ ਦੀ ਬੇਨਤੀ ਭੇਜੋ (ਮੁਫ਼ਤ)</button>`;
+    const photoHtml = (x.photos && x.photos.length > 0)
+      ? `<img src="${x.photos[0]}" style="width:100%;height:100%;object-fit:cover">`
+      : `<span style="font-size:38px">${icon}</span>`;
+    const photoCountBadge = (x.photos && x.photos.length > 1)
+      ? `<div class="lock">${x.photos.length} ਫੋਟੋਆਂ</div>`
+      : `<div class="lock">ID Verified</div>`;
 
-    list.innerHTML += `<div class="card">
-      <div class="ava"><span style="font-size:38px;filter:blur(1.5px)">${icon}</span><div class="lock">🔒 ਗੁਪਤ</div></div>
-      <div style="flex:1">
-        <div style="display:flex;justify-content:space-between"><strong>${x.n}</strong><span style="background:#dcfce7;color:#166534;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:bold">✓ ID Verified</span></div>
-        <div style="font-size:12px;color:#555;margin:2px 0">${x.m} • ${x.l}</div>
-        <div style="font-size:12px">🎓 ${x.d}</div>
-        <div style="font-size:11px;color:#666;font-style:italic;margin-top:4px">"ਪਸੰਦ: ${x.p}"</div>
-        ${b}
-      </div>
-    </div>`;
+    list.innerHTML += `
+      <div class="card">
+        <div class="ava">${photoHtml}${photoCountBadge}</div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:15px;color:#111827">${x.n}</div>
+          <div style="font-size:12px;color:#6b7280;margin:2px 0">${x.m} • <strong>${x.l}</strong></div>
+          <div style="font-size:12px;color:#8b0d32;font-weight:700">${x.d}</div>
+          <div style="font-size:11px;color:#4b5563;margin-top:4px">${x.p}</div>
+          <button onclick="contactUser('${x.n}')" class="c-btn ${paid ? 'p' : ''}">${paid ? '🔒 ਸੰਪਰਕ ਖੋਲ੍ਹੋ (Paid)' : '📞 ਸੰਪਰਕ ਕਰੋ (Free)'}</button>
+        </div>
+      </div>`;
   });
 };
 
-window.openM = function(t) {
-  isLoginMode = (t === 'log');
-  document.getElementById('modal').classList.add('open');
-  document.getElementById('mTitle').innerText = isLoginMode ? 'ਲੌਗਇਨ ਕਰੋ (Member Login)' : 'ਨਵੀਂ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ (Register)';
-  document.getElementById('rOnly').style.display = isLoginMode ? 'none' : 'block';
-  document.getElementById('subBtn').innerText = isLoginMode ? 'ਲੌਗਇਨ ਕਰੋ' : 'ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)';
+window.contactUser = function(name) {
+  if (paid) {
+    alert(`💳 Paid Mode ਚਾਲੂ ਹੈ: ${name} ਦਾ ਨੰਬਰ ਦੇਖਣ ਲਈ ਮੈਂਬਰਸ਼ਿਪ ਲਓ।`);
+  } else {
+    alert(`✅ Free Mode: ${name} ਨਾਲ ਸੰਪਰਕ ਕਰਨ ਲਈ ਸੁਰੱਖਿਆ ਵੈਰੀਫਿਕੇਸ਼ਨ ਪੂਰੀ ਕਰੋ।`);
+  }
+};
 
-  ['rName','rMeta','rDegree','rPref','rIdDoc'].forEach(id => {
-    document.getElementById(id).required = !isLoginMode;
-  });
+window.openM = function(mode) {
+  isLoginMode = (mode === 'log');
+  document.getElementById('rOnly').style.display = isLoginMode ? 'none' : 'block';
+  document.getElementById('mTitle').innerText = isLoginMode ? 'ਮੈਂਬਰ ਲੌਗਇਨ (Login)' : 'ਨਵੀਂ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ';
+  document.getElementById('subBtn').innerText = isLoginMode ? 'ਲੌਗਇਨ ਕਰੋ (Login)' : 'ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)';
+  document.getElementById('modal').classList.add('open');
 };
 
 window.submitProfile = async function(e) {
@@ -335,7 +384,7 @@ window.submitProfile = async function(e) {
   const pass = document.getElementById('rPass').value.trim();
 
   if (isLoginMode) {
-    const found = allProfiles.find(u => u.phone === phone && u.pass === pass);
+    const found = allProfiles.find(x => x.phone === phone && x.pass === pass);
     if (found) {
       alert(`ਜੀ ਆਇਆਂ ਨੂੰ ${found.n}! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਦਾ ਸਟੇਟਸ: ${found.approved ? '✓ ਵੈਰੀਫਾਈਡ (ਲਾਈਵ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}`);
       document.getElementById('modal').classList.remove('open');
@@ -345,17 +394,22 @@ window.submitProfile = async function(e) {
     return;
   }
 
-   const fName = document.getElementById('rFirstName').value.trim();
+  const fName = document.getElementById('rFirstName').value.trim();
   const lName = document.getElementById('rLastName').value.trim();
   const dob = document.getElementById('rDob').value;
   const city = document.getElementById('rCity').value.trim();
+  const photoFiles = document.getElementById('rPhotos').files;
 
   if (!fName || !lName || !dob || !city) {
     alert("ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾ ਨਾਮ, ਆਖਰੀ ਨਾਮ, ਜਨਮ ਮਿਤੀ ਅਤੇ ਸ਼ਹਿਰ ਜ਼ਰੂਰ ਭਰੋ।");
     return;
   }
 
-  // ਜਨਮ ਮਿਤੀ ਤੋਂ ਸਹੀ ਉਮਰ ਦਾ ਹਿਸਾਬ
+  if (photoFiles.length < 2 || photoFiles.length > 3) {
+    alert("⚠️ ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀਆਂ 2 ਤੋਂ 3 ਫੋਟੋਆਂ ਜ਼ਰੂਰ ਚੁਣੋ!");
+    return;
+  }
+
   const today = new Date();
   const birthDate = new Date(dob);
   let age = today.getFullYear() - birthDate.getFullYear();
@@ -364,16 +418,20 @@ window.submitProfile = async function(e) {
     age--;
   }
 
-  // 18 ਸਾਲ ਤੋਂ ਘੱਟ ਉਮਰ ਦੀ ਰੋਕ
   if (age < 18) {
     alert("⚠️ ਮਾਫ਼ ਕਰਨਾ! ਇਸ ਵੈੱਬਸਾਈਟ 'ਤੇ ਰਜਿਸਟਰ ਕਰਨ ਲਈ ਘੱਟੋ-ਘੱਟ ਉਮਰ 18 ਸਾਲ ਹੋਣੀ ਲਾਜ਼ਮੀ ਹੈ।");
     return;
   }
 
-  btn.innerText = "ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...";
+  btn.innerText = "ਫੋਟੋਆਂ ਤੇ ਡਾਟਾ ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...";
   btn.disabled = true;
 
   try {
+    const compressedPhotos = [];
+    for (const file of photoFiles) {
+      compressedPhotos.push(await compressImage(file));
+    }
+
     await addDoc(collection(db, "profiles"), {
       g: document.getElementById('rGender').value,
       firstName: fName,
@@ -387,14 +445,16 @@ window.submitProfile = async function(e) {
       l: document.getElementById('rLoc').value,
       p: document.getElementById('rPref').value.trim(),
       idDoc: document.getElementById('rIdDoc').value.trim(),
+      photos: compressedPhotos,
       phone: phone,
       pass: pass,
       approved: false,
       createdAt: new Date().toISOString()
     });
 
-    alert("🎉 ਮੁਬਾਰਕਾਂ! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਸਫਲਤਾਪੂਰਵਕ ਜਮ੍ਹਾਂ ਹੋ ਗਈ ਹੈ। ID ਚੈੱਕ ਹੋਣ ਤੋਂ ਬਾਅਦ ਇਹ ਵੈੱਬਸਾਈਟ 'ਤੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।");
+    alert("🎉 ਮੁਬਾਰਕਾਂ! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਫੋਟੋਆਂ ਸਫਲਤਾਪੂਰਵਕ ਜਮ੍ਹਾਂ ਹੋ ਗਈਆਂ ਹਨ।");
     document.getElementById('regForm').reset();
+    document.getElementById('photoPreview').innerHTML = '';
     document.getElementById('modal').classList.remove('open');
     loadFromFirebase();
   } catch (err) {
