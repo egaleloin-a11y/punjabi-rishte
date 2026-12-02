@@ -62,19 +62,19 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
   <div>🛡️ <strong>PunjabiRishte.in</strong> • ਮੌਜੂਦਾ ਸਟੇਟਸ: <strong id="mTxt" style="color:#4ade80">Free Mode (100% ਮੁਫ਼ਤ)</strong></div>
 </div>
 
-
 <div class="desktop-wrap">
   <div id="admPanel" class="adm-panel">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #4b5563;padding-bottom:10px">
       <h3 style="color:#fbbf24">👑 ਐਡਮਿਨ ਕੰਟਰੋਲ ਪੈਨਲ (Live Database)</h3>
       <div>
-        <button onclick="toggleGlobalMode()" id="tBtn" class="btn-gold">Paid Mode ਚਾਲੂ ਕਰੋ 💳</button>
+        <button onclick="toggleGlobalMode()" id="tBtn" class="btn-gold">Paid Mode ਚਾਲੂ/ਬੰਦ 💳</button>
         <button onclick="document.getElementById('admPanel').classList.remove('open')" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:8px;margin-left:8px;cursor:pointer">ਬੰਦ ਕਰੋ</button>
       </div>
     </div>
-    <p style="font-size:12px;color:#d1d5db;margin-top:8px">ਹੇਠਾਂ ਸਾਰੀਆਂ ਨਵੀਆਂ ਅਤੇ ਪੁਰਾਣੀਆਂ ਪ੍ਰੋਫਾਈਲਾਂ ਹਨ (ਸਿਰਫ਼ ਤੁਸੀਂ ਇੱਥੇ ਮੋਬਾਈਲ ਨੰਬਰ ਤੇ ID ਦੇਖ ਸਕਦੇ ਹੋ):</p>
+    <p style="font-size:12px;color:#d1d5db;margin-top:8px">ਹੇਠਾਂ ਸਾਰੀਆਂ ਨਵੀਆਂ ਅਤੇ ਪੁਰਾਣੀਆਂ ਪ੍ਰੋਫਾਈਲਾਂ ਹਨ:</p>
     <div id="admList">ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...</div>
   </div>
+
   <div id="userDash" style="display:none;background:#fff1f2;border:2px solid #8b0d32;border-radius:16px;padding:18px;margin-bottom:15px">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #fecdd3;padding-bottom:10px;margin-bottom:12px">
       <h3 style="color:#8b0d32">👤 ਮੇਰੀ ਪ੍ਰੋਫਾਈਲ (My Profile)</h3>
@@ -84,7 +84,7 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
   </div>
 
   <div class="top-nav">
-    <span class="v-pill">🛡️ 100% ਸਰਕਾਰੀ ID ਵੈਰੀਫਾਈਡ ਅਤੇ ਸੁਰੱਖਿਅਤ ਪਲੇਟਫਾਰਮ</span>
+    <span class="v-pill">🛡️ ਸੁਰੱਖਿਅਤ ਪਲੇਟਫਾਰਮ</span>
     <span style="color:#2563eb;font-weight:700">Associate Partners • ਸੁਰੱਖਿਆ ਨਿਯਮ</span>
   </div>
 
@@ -143,7 +143,7 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
     <div class="right-col">
       <img src="couple.jpg" alt="Punjabi Couple" class="couple-img">
-      <div class="hero-tag">✓ ID ਵੈਰੀਫਾਈਡ  •  ✓ ਪੜ੍ਹਾਈ ਮੁਤਾਬਕ ਮੈਚਿੰਗ  •  ✓ 100% ਗੁਪਤ</div>
+      <div class="hero-tag">✓ ਪੜ੍ਹਾਈ ਮੁਤਾਬਕ ਮੈਚਿੰਗ  •  ✓ 100% ਗੁਪਤ</div>
     </div>
   </div>
 
@@ -160,9 +160,8 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
   <div id="list" class="list"></div>
 </div>
-<a href="mailto:support@punjabirishte.in?subject=PunjabiRishte%20Help" class="help">
-  📧 ਮਦਦ ਲਈ ਈਮੇਲ ਕਰੋ
-</a>
+
+<a href="mailto:support@punjabirishte.in?subject=PunjabiRishte%20Help" class="help">📧 ਮਦਦ ਲਈ ਈਮੇਲ ਕਰੋ</a>
 
 <div id="modal" class="modal">
   <div class="m-body">
@@ -228,10 +227,9 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
         <textarea id="rPref" rows="2" placeholder="ਕਿਸ ਤਰ੍ਹਾਂ ਦਾ ਜੀਵਨ ਸਾਥੀ ਚਾਹੀਦਾ ਹੈ? (Partner Preference)"></textarea>
         <input type="text" id="rIdDoc" placeholder="🛡️ ID ਪਰੂਫ਼ ਨੰਬਰ (Aadhaar / Passport Last 4 Digits - ਸਿਰਫ਼ ਐਡਮਿਨ ਲਈ)">
-                <label class="f-lbl">📸 ਆਪਣੀਆਂ ਫੋਟੋਆਂ ਚੁਣੋ (ਘੱਟੋ-ਘੱਟ 2, ਵੱਧ ਤੋਂ ਵੱਧ 3 ਫੋਟੋਆਂ):</label>
+        <label class="f-lbl">📸 ਆਪਣੀਆਂ ਫੋਟੋਆਂ ਚੁਣੋ (ਘੱਟੋ-ਘੱਟ 2, ਵੱਧ ਤੋਂ ਵੱਧ 3 ਫੋਟੋਆਂ):</label>
         <input type="file" id="rPhotos" accept="image/*" multiple style="background:#fff;padding:6px">
         <div id="photoPreview" style="display:flex;gap:8px;margin-bottom:8px"></div>
-
       </div>
 
       <input type="text" id="rPhone" required placeholder="ਮੋਬਾਈਲ ਨੰਬਰ (WhatsApp) ਜਾਂ ਈਮੇਲ (ਗੁਪਤ ਰਹੇਗਾ)">
@@ -241,14 +239,13 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
   </div>
 </div>
 
-
 <script type="module">
-import { initializeApp } from "https://gstatic.com";
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, doc, updateDoc } from "https://gstatic.com";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLZwwjq_VOewmC_TTqWOxyf0hVw0CX_YM",
-  authDomain: "://firebaseapp.com",
+  authDomain: "punjabi-rishte-60cbb.firebaseapp.com",
   projectId: "punjabi-rishte-60cbb",
   storageBucket: "punjabi-rishte-60cbb.firebasestorage.app",
   messagingSenderId: "610592560903",
@@ -261,6 +258,9 @@ const db = getFirestore(app);
 let g = 'girl';
 let paid = false;
 let isLoginMode = false;
+
+// ਯੂਜ਼ਰ ਦਾ ਲਿਖਿਆ ਟੈਕਸਟ ਸੁਰੱਖਿਅਤ ਬਣਾਉਣ ਲਈ (XSS ਤੋਂ ਬਚਾਅ)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const sampleData = [
   {id:"s1",n:"Dr. Mansi",g:"girl",m:"29 Yrs • 5'5\" • ਚੰਡੀਗੜ੍ਹ (ਪੰਜਾਬ)",l:"ਪੰਜਾਬ",e:"Doctor",d:"BAMS Doctor • Resident Medical Officer",p:"ਪੜ੍ਹਿਆ-ਲਿਖਿਆ, ਡਾਕਟਰ ਜਾਂ ਚੰਗੇ ਅਹੁਦੇ 'ਤੇ ਕੰਮ ਕਰਨ ਵਾਲਾ ਸਾਥੀ।",i:"👩‍⚕️",approved:true},
@@ -277,6 +277,8 @@ function updateModeUI() {
     mTxt.innerText = paid ? "Paid Mode (ਮੈਂਬਰਸ਼ਿਪ ਚਾਲੂ)" : "Free Mode (100% ਮੁਫ਼ਤ)";
     mTxt.style.color = paid ? "#fbbf24" : "#4ade80";
   }
+  const pBox = document.getElementById('pBox');
+  if (pBox) pBox.classList.toggle('show', paid);
 }
 
 async function loadFromFirebase() {
@@ -284,12 +286,12 @@ async function loadFromFirebase() {
     const setSnap = await getDoc(doc(db, "settings", "appMode"));
     if (setSnap.exists()) {
       paid = setSnap.data().paid || false;
-      updateModeUI();
     }
+    updateModeUI();
     const querySnapshot = await getDocs(collection(db, "profiles"));
     const dbProfiles = [];
     querySnapshot.forEach((docSnap) => {
-      dbProfiles.push({ id: docSnap.id, ...docSnap.data() });
+      dbProfiles.push({ ...docSnap.data(), id: docSnap.id });
     });
     allProfiles = [...dbProfiles, ...sampleData];
     render();
@@ -351,29 +353,35 @@ window.render = function() {
   const lf = document.getElementById('locF').value;
 
   const f = allProfiles.filter(x => x.approved === true && x.g === g && (ef === 'all' || x.e === ef) && (lf === 'all' || x.l === lf));
-  list.innerHTML = f.length ? '' : '<p style="text-align:center;color:#666;padding:15px">ਇਸ ਫਿਲਟਰ ਮੁਤਾਬਕ ਅਜੇ ਕੋਈ ਪ੍ਰੋਫਾਈਲ ਨਹੀਂ ਹੈ।</p>';
 
+  if (!f.length) {
+    list.innerHTML = '<p style="text-align:center;color:#666;padding:15px">ਇਸ ਫਿਲਟਰ ਮੁਤਾਬਕ ਅਜੇ ਕੋਈ ਪ੍ਰੋਫਾਈਲ ਨਹੀਂ ਹੈ।</p>';
+    return;
+  }
+
+  let html = '';
   f.forEach(x => {
     const icon = x.i || (x.g === 'girl' ? '👩' : '🧔');
     const photoHtml = (x.photos && x.photos.length > 0)
-      ? `<img src="${x.photos[0]}" style="width:100%;height:100%;object-fit:cover">`
-      : `<span style="font-size:38px">${icon}</span>`;
+      ? `<img src="${esc(x.photos[0])}" style="width:100%;height:100%;object-fit:cover">`
+      : `<span style="font-size:38px">${esc(icon)}</span>`;
     const photoCountBadge = (x.photos && x.photos.length > 1)
       ? `<div class="lock">${x.photos.length} ਫੋਟੋਆਂ</div>`
       : `<div class="lock">ID Verified</div>`;
 
-    list.innerHTML += `
+    html += `
       <div class="card">
         <div class="ava">${photoHtml}${photoCountBadge}</div>
         <div style="flex:1">
-          <div style="font-weight:800;font-size:15px;color:#111827">${x.n}</div>
-          <div style="font-size:12px;color:#6b7280;margin:2px 0">${x.m} • <strong>${x.l}</strong></div>
-          <div style="font-size:12px;color:#8b0d32;font-weight:700">${x.d}</div>
-          <div style="font-size:11px;color:#4b5563;margin-top:4px">${x.p}</div>
-          <button onclick="contactUser('${x.n}')" class="c-btn ${paid ? 'p' : ''}">${paid ? '🔒 ਸੰਪਰਕ ਖੋਲ੍ਹੋ (Paid)' : '📞 ਸੰਪਰਕ ਕਰੋ (Free)'}</button>
+          <div style="font-weight:800;font-size:15px;color:#111827">${esc(x.n)}</div>
+          <div style="font-size:12px;color:#6b7280;margin:2px 0">${esc(x.m)} • <strong>${esc(x.l)}</strong></div>
+          <div style="font-size:12px;color:#8b0d32;font-weight:700">${esc(x.d)}</div>
+          <div style="font-size:11px;color:#4b5563;margin-top:4px">${esc(x.p)}</div>
+          <button data-name="${esc(x.n)}" onclick="contactUser(this.dataset.name)" class="c-btn ${paid ? 'p' : ''}">${paid ? '🔒 ਸੰਪਰਕ ਖੋਲ੍ਹੋ (Paid)' : '📞 ਸੰਪਰਕ ਕਰੋ (Free)'}</button>
         </div>
       </div>`;
   });
+  list.innerHTML = html;
 };
 
 window.contactUser = function(name) {
@@ -397,17 +405,17 @@ window.openUserDashboard = function(u) {
   const box = document.getElementById('userDashContent');
   if (!dash || !box) return;
   const photosHtml = (u.photos && u.photos.length > 0)
-    ? u.photos.map(src => `<img src="${src}" style="width:110px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #8b0d32">`).join('')
+    ? u.photos.map(src => `<img src="${esc(src)}" style="width:110px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #8b0d32">`).join('')
     : '<p style="color:#666;font-size:13px">ਕੋਈ ਫੋਟੋ ਅਪਲੋਡ ਨਹੀਂ ਕੀਤੀ ਗਈ।</p>';
 
   box.innerHTML = `
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${photosHtml}</div>
-    <div style="font-size:16px;font-weight:800;color:#111827">${u.n} (${u.g === 'girl' ? '🚺 ਲੜਕੀ' : '🚹 ਲੜਕਾ'})</div>
-    <div style="font-size:13px;color:#374151;margin-top:4px">📍 ${u.m} • <strong>${u.l}</strong></div>
-    <div style="font-size:13px;color:#8b0d32;font-weight:700;margin-top:4px">🎓 ${u.e} — ${u.d}</div>
-    <div style="font-size:13px;color:#4b5563;margin-top:4px">💬 ${u.p}</div>
+    <div style="font-size:16px;font-weight:800;color:#111827">${esc(u.n)} (${u.g === 'girl' ? '🚺 ਲੜਕੀ' : '🚹 ਲੜਕਾ'})</div>
+    <div style="font-size:13px;color:#374151;margin-top:4px">📍 ${esc(u.m)} • <strong>${esc(u.l)}</strong></div>
+    <div style="font-size:13px;color:#8b0d32;font-weight:700;margin-top:4px">🎓 ${esc(u.e)} — ${esc(u.d)}</div>
+    <div style="font-size:13px;color:#4b5563;margin-top:4px">💬 ${esc(u.p)}</div>
     <div style="margin-top:10px;display:inline-block;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:bold;background:${u.approved ? '#dcfce7' : '#fef3c7'};color:${u.approved ? '#166534' : '#92400e'}">
-      ਸਟੇਟਸ: ${u.approved ? '✓ ਵੈਰੀਫਾਈਡ (ਵੈੱਬਸਾਈਟ ਤੇ ਲਾਈਵ ਹੈ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}
+      ਸਟੇਟਸ: ${u.approved ? '✓ ਮਨਜ਼ੂਰ (ਵੈੱਬਸਾਈਟ ਤੇ ਲਾਈਵ ਹੈ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}
     </div>
   `;
   dash.style.display = 'block';
@@ -485,5 +493,84 @@ window.submitProfile = async function(e) {
       m: `${age} Yrs • ${city}`,
       e: document.getElementById('rEdu').value,
       d: document.getElementById('rDegree').value.trim(),
+      l: document.getElementById('rLoc').value,
+      p: document.getElementById('rPref').value.trim() || '—',
+      idDoc: document.getElementById('rIdDoc').value.trim(),
+      phone: phone,
+      pass: pass,
+      photos: compressedPhotos,
+      approved: false,
+      createdAt: Date.now()
+    });
+
+    alert('✅ ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਹੋ ਗਈ! ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਾਅਦ ਲਾਈਵ ਹੋਵੇਗੀ।');
+    document.getElementById('regForm').reset();
+    document.getElementById('photoPreview').innerHTML = '';
+    document.getElementById('modal').classList.remove('open');
+    await loadFromFirebase();
+  } catch (err) {
+    console.error(err);
+    alert('ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।');
+  } finally {
+    btn.disabled = false;
+    btn.innerText = 'ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)';
+  }
+};
+
+// ---------- Admin ----------
+window.toggleGlobalMode = async function() {
+  paid = !paid;
+  await setDoc(doc(db, "settings", "appMode"), { paid });
+  updateModeUI();
+  render();
+};
+
+function renderAdmin() {
+  const box = document.getElementById('admList');
+  const rows = allProfiles.filter(x => !String(x.id).startsWith('s'));
+  box.innerHTML = rows.length ? '' : '<p>ਕੋਈ ਪ੍ਰੋਫਾਈਲ ਨਹੀਂ।</p>';
+  rows.forEach(x => {
+    const row = document.createElement('div');
+    row.className = 'adm-card';
+    row.innerHTML = '<div><strong></strong><br><small></small></div><div></div>';
+    row.querySelector('strong').textContent = x.n + (x.approved ? ' ✓' : ' ⏳');
+    row.querySelector('small').textContent = `${x.phone} • ID: ${x.idDoc || '-'}`;
+
+    const ok = document.createElement('button');
+    ok.className = 'btn-gold';
+    ok.textContent = x.approved ? 'Hide' : 'Approve';
+    ok.onclick = async () => {
+      await updateDoc(doc(db, "profiles", x.id), { approved: !x.approved });
+      await loadFromFirebase();
+      renderAdmin();
+    };
+
+    const del = document.createElement('button');
+    del.textContent = 'Delete';
+    del.style.cssText = 'background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:8px;margin-left:6px;cursor:pointer';
+    del.onclick = async () => {
+      if (confirm('ਪੱਕਾ ਡਿਲੀਟ ਕਰਨਾ ਹੈ?')) {
+        await deleteDoc(doc(db, "profiles", x.id));
+        await loadFromFirebase();
+        renderAdmin();
+      }
+    };
+
+    row.lastElementChild.append(ok, del);
+    box.appendChild(row);
+  });
+}
+
+// ਐਡਮਿਨ ਪੈਨਲ ਖੋਲ੍ਹਣ ਲਈ ਸਾਈਟ ਦੇ ਲਿੰਕ ਦੇ ਅਖੀਰ ਤੇ  #admin  ਲਗਾਓ
+function checkAdmin() {
+  if (location.hash === '#admin') {
+    document.getElementById('admPanel').classList.add('open');
+    renderAdmin();
+  }
+}
+window.addEventListener('hashchange', checkAdmin);
+
+loadFromFirebase().then(checkAdmin);
+</script>
 </body>
 </html>
