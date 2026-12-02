@@ -75,6 +75,13 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
     <p style="font-size:12px;color:#d1d5db;margin-top:8px">ਹੇਠਾਂ ਸਾਰੀਆਂ ਨਵੀਆਂ ਅਤੇ ਪੁਰਾਣੀਆਂ ਪ੍ਰੋਫਾਈਲਾਂ ਹਨ (ਸਿਰਫ਼ ਤੁਸੀਂ ਇੱਥੇ ਮੋਬਾਈਲ ਨੰਬਰ ਤੇ ID ਦੇਖ ਸਕਦੇ ਹੋ):</p>
     <div id="admList">ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...</div>
   </div>
+  <div id="userDash" style="display:none;background:#fff1f2;border:2px solid #8b0d32;border-radius:16px;padding:18px;margin-bottom:15px">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #fecdd3;padding-bottom:10px;margin-bottom:12px">
+      <h3 style="color:#8b0d32">👤 ਮੇਰੀ ਪ੍ਰੋਫਾਈਲ (My Profile)</h3>
+      <button onclick="logoutUser()" style="background:#111827;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-weight:bold;cursor:pointer">Logout (ਬਾਹਰ ਆਓ)</button>
+    </div>
+    <div id="userDashContent"></div>
+  </div>
 
   <div class="top-nav">
     <span class="v-pill">🛡️ 100% ਸਰਕਾਰੀ ID ਵੈਰੀਫਾਈਡ ਅਤੇ ਸੁਰੱਖਿਅਤ ਪਲੇਟਫਾਰਮ</span>
@@ -376,6 +383,31 @@ window.openM = function(mode) {
   document.getElementById('subBtn').innerText = isLoginMode ? 'ਲੌਗਇਨ ਕਰੋ (Login)' : 'ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)';
   document.getElementById('modal').classList.add('open');
 };
+window.openUserDashboard = function(u) {
+  const dash = document.getElementById('userDash');
+  const box = document.getElementById('userDashContent');
+  const photosHtml = (u.photos && u.photos.length > 0)
+    ? u.photos.map(src => `<img src="${src}" style="width:110px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #8b0d32">`).join('')
+    : '<p style="color:#666;font-size:13px">ਕੋਈ ਫੋਟੋ ਅਪਲੋਡ ਨਹੀਂ ਕੀਤੀ ਗਈ।</p>';
+
+  box.innerHTML = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${photosHtml}</div>
+    <div style="font-size:16px;font-weight:800;color:#111827">${u.n} (${u.g === 'girl' ? '🚺 ਲੜਕੀ' : '🚹 ਲੜਕਾ'})</div>
+    <div style="font-size:13px;color:#374151;margin-top:4px">📍 ${u.m} • <strong>${u.l}</strong></div>
+    <div style="font-size:13px;color:#8b0d32;font-weight:700;margin-top:4px">🎓 ${u.e} — ${u.d}</div>
+    <div style="font-size:13px;color:#4b5563;margin-top:4px">💬 ${u.p}</div>
+    <div style="margin-top:10px;display:inline-block;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:bold;background:${u.approved ? '#dcfce7' : '#fef3c7'};color:${u.approved ? '#166534' : '#92400e'}">
+      ਸਟੇਟਸ: ${u.approved ? '✓ ਵੈਰੀਫਾਈਡ (ਵੈੱਬਸਾਈਟ ਤੇ ਲਾਈਵ ਹੈ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}
+    </div>
+  `;
+  dash.style.display = 'block';
+  dash.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.logoutUser = function() {
+  document.getElementById('userDash').style.display = 'none';
+  document.getElementById('userDashContent').innerHTML = '';
+};
 
 window.submitProfile = async function(e) {
   e.preventDefault();
@@ -386,7 +418,18 @@ window.submitProfile = async function(e) {
   if (isLoginMode) {
     const found = allProfiles.find(x => x.phone === phone && x.pass === pass);
     if (found) {
-      alert(`ਜੀ ਆਇਆਂ ਨੂੰ ${found.n}! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਦਾ ਸਟੇਟਸ: ${found.approved ? '✓ ਵੈਰੀਫਾਈਡ (ਲਾਈਵ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}`);
+        if (isLoginMode) {
+    const found = allProfiles.find(x => x.phone === phone && x.pass === pass);
+    if (found) {
+      openUserDashboard(found);
+      document.getElementById('regForm').reset();
+      document.getElementById('modal').classList.remove('open');
+    } else {
+      alert('ਗਲਤ ਮੋਬਾਈਲ ਨੰਬਰ/ਈਮੇਲ ਜਾਂ ਪਾਸਵਰਡ! ਪਹਿਲਾਂ Register ਕਰੋ।');
+    }
+    return;
+  }
+ ${found.n}! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਦਾ ਸਟੇਟਸ: ${found.approved ? '✓ ਵੈਰੀਫਾਈਡ (ਲਾਈਵ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}`);
       document.getElementById('modal').classList.remove('open');
     } else {
       alert('ਗਲਤ ਮੋਬਾਈਲ ਨੰਬਰ/ਈਮੇਲ ਜਾਂ ਪਾਸਵਰਡ! ਪਹਿਲਾਂ Register ਕਰੋ।');
