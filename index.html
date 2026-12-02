@@ -60,8 +60,8 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
 <div class="admin-bar">
   <div>🛡️ <strong>PunjabiRishte.in</strong> • ਮੌਜੂਦਾ ਸਟੇਟਸ: <strong id="mTxt" style="color:#4ade80">Free Mode (100% ਮੁਫ਼ਤ)</strong></div>
-  
 </div>
+
 
 <div class="desktop-wrap">
   <div id="admPanel" class="adm-panel">
@@ -166,13 +166,33 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
     <form id="regForm" onsubmit="submitProfile(event)">
       <div id="rOnly">
-        <label class="f-lbl">ਪ੍ਰੋਫਾਈਲ ਕਿਸ ਦੀ ਹੈ?</label>
+        <label class="f-lbl">⚧ ਲਿੰਗ (Gender):</label>
         <select id="rGender" style="margin-bottom:8px">
-          <option value="girl">🚺 ਲੜਕੀ (Bride / Girl)</option>
-          <option value="boy">🚹 ਲੜਕਾ (Groom / Boy)</option>
+          <option value="girl">🚺 ਲੜਕੀ (Female / Girl)</option>
+          <option value="boy">🚹 ਲੜਕਾ (Male / Boy)</option>
         </select>
-        <input type="text" id="rName" required placeholder="ਪੂਰਾ ਨਾਮ (Full Name)">
-        <input type="text" id="rMeta" required placeholder="ਉਮਰ, ਕੱਦ ਅਤੇ ਸ਼ਹਿਰ (ਜਿਵੇਂ: 26 Yrs • 5'6&quot; • ਲੁਧਿਆਣਾ)">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label class="f-lbl">ਪਹਿਲਾ ਨਾਮ (First Name):</label>
+            <input type="text" id="rFirstName" placeholder="ਜਿਵੇਂ: ਹਰਪ੍ਰੀਤ">
+          </div>
+          <div>
+            <label class="f-lbl">ਆਖਰੀ ਨਾਮ / ਗੋਤ (Last Name):</label>
+            <input type="text" id="rLastName" placeholder="ਜਿਵੇਂ: ਸਿੰਘ / ਕੌਰ">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label class="f-lbl">🎂 ਜਨਮ ਮਿਤੀ (Date of Birth):</label>
+            <input type="date" id="rDob">
+          </div>
+          <div>
+            <label class="f-lbl">🏙️ ਸ਼ਹਿਰ (City):</label>
+            <input type="text" id="rCity" placeholder="ਜਿਵੇਂ: ਲੁਧਿਆਣਾ / ਟੋਰਾਂਟੋ">
+          </div>
+        </div>
 
         <label class="f-lbl">🎓 ਪੜ੍ਹਾਈ ਚੁਣੋ (Education):</label>
         <select id="rEdu" style="margin-bottom:8px">
@@ -185,7 +205,7 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
           <option value="MBA">MBA / CA</option>
           <option value="Masters">ਮਾਸਟਰਜ਼ / PhD</option>
         </select>
-        <input type="text" id="rDegree" required placeholder="ਡਿਗਰੀ ਅਤੇ ਕੰਮ ਦਾ ਵੇਰਵਾ (ਜਿਵੇਂ: B.Tech • Software Engineer)">
+        <input type="text" id="rDegree" placeholder="ਡਿਗਰੀ ਅਤੇ ਕੰਮ ਦਾ ਵੇਰਵਾ (ਜਿਵੇਂ: B.Tech • Software Engineer)">
 
         <label class="f-lbl">🌍 ਮੌਜੂਦਾ ਦੇਸ਼ (Country):</label>
         <select id="rLoc" style="margin-bottom:8px">
@@ -199,8 +219,8 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
           <option value="ਦੁਬਈ">ਦੁਬਈ / ਯੂ.ਏ.ਈ. (UAE)</option>
         </select>
 
-        <textarea id="rPref" rows="2" required placeholder="ਕਿਸ ਤਰ੍ਹਾਂ ਦਾ ਜੀਵਨ ਸਾਥੀ ਚਾਹੀਦਾ ਹੈ? (Partner Preference)"></textarea>
-        <input type="text" id="rIdDoc" required placeholder="🛡️ ID ਪਰੂਫ਼ ਨੰਬਰ (Aadhaar / Passport Last 4 Digits - ਸਿਰਫ਼ ਐਡਮਿਨ ਲਈ)">
+        <textarea id="rPref" rows="2" placeholder="ਕਿਸ ਤਰ੍ਹਾਂ ਦਾ ਜੀਵਨ ਸਾਥੀ ਚਾਹੀਦਾ ਹੈ? (Partner Preference)"></textarea>
+        <input type="text" id="rIdDoc" placeholder="🛡️ ID ਪਰੂਫ਼ ਨੰਬਰ (Aadhaar / Passport Last 4 Digits - ਸਿਰਫ਼ ਐਡਮਿਨ ਲਈ)">
       </div>
 
       <input type="text" id="rPhone" required placeholder="ਮੋਬਾਈਲ ਨੰਬਰ (WhatsApp) ਜਾਂ ਈਮੇਲ (ਗੁਪਤ ਰਹੇਗਾ)">
@@ -209,6 +229,7 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
     </form>
   </div>
 </div>
+
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
