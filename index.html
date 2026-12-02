@@ -243,12 +243,12 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeApp } from "https://gstatic.com";
+import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, doc, updateDoc } from "https://gstatic.com";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLZwwjq_VOewmC_TTqWOxyf0hVw0CX_YM",
-  authDomain: "punjabi-rishte-60cbb.firebaseapp.com",
+  authDomain: "://firebaseapp.com",
   projectId: "punjabi-rishte-60cbb",
   storageBucket: "punjabi-rishte-60cbb.firebasestorage.app",
   messagingSenderId: "610592560903",
@@ -271,6 +271,14 @@ const sampleData = [
 
 let allProfiles = [...sampleData];
 
+function updateModeUI() {
+  const mTxt = document.getElementById('mTxt');
+  if (mTxt) {
+    mTxt.innerText = paid ? "Paid Mode (ਮੈਂਬਰਸ਼ਿਪ ਚਾਲੂ)" : "Free Mode (100% ਮੁਫ਼ਤ)";
+    mTxt.style.color = paid ? "#fbbf24" : "#4ade80";
+  }
+}
+
 async function loadFromFirebase() {
   try {
     const setSnap = await getDoc(doc(db, "settings", "appMode"));
@@ -278,7 +286,6 @@ async function loadFromFirebase() {
       paid = setSnap.data().paid || false;
       updateModeUI();
     }
-
     const querySnapshot = await getDocs(collection(db, "profiles"));
     const dbProfiles = [];
     querySnapshot.forEach((docSnap) => {
@@ -286,7 +293,6 @@ async function loadFromFirebase() {
     });
     allProfiles = [...dbProfiles, ...sampleData];
     render();
-    renderAdminList(dbProfiles);
   } catch (err) {
     console.error("Database Error:", err);
     render();
@@ -300,7 +306,6 @@ window.setG = function(x) {
   render();
 };
 
-// ਫੋਟੋ ਨੂੰ ਛੋਟਾ (Compress) ਕਰਨ ਵਾਲਾ ਫੰਕਸ਼ਨ
 function compressImage(file) {
   return new Promise((resolve) => {
     const reader = new FileReader();
@@ -322,23 +327,26 @@ function compressImage(file) {
   });
 }
 
-// ਫੋਟੋ ਚੁਣਨ 'ਤੇ ਪ੍ਰੀਵਿਊ ਦਿਖਾਉਣਾ
-document.getElementById('rPhotos').addEventListener('change', async function() {
-  const prev = document.getElementById('photoPreview');
-  prev.innerHTML = '';
-  if (this.files.length > 3) {
-    alert("⚠️ ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ 3 ਫੋਟੋਆਂ ਹੀ ਚੁਣ ਸਕਦੇ ਹੋ!");
-    this.value = '';
-    return;
-  }
-  for (const file of this.files) {
-    const url = await compressImage(file);
-    prev.innerHTML += `<img src="${url}" style="width:55px;height:65px;object-fit:cover;border-radius:6px;border:1px solid #8b0d32">`;
-  }
-});
+const rPhotosEl = document.getElementById('rPhotos');
+if (rPhotosEl) {
+  rPhotosEl.addEventListener('change', async function() {
+    const prev = document.getElementById('photoPreview');
+    if (prev) prev.innerHTML = '';
+    if (this.files.length > 3) {
+      alert("⚠️ ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ 3 ਫੋਟੋਆਂ ਹੀ ਚੁਣ ਸਕਦੇ ਹੋ!");
+      this.value = '';
+      return;
+    }
+    for (const file of this.files) {
+      const url = await compressImage(file);
+      if (prev) prev.innerHTML += `<img src="${url}" style="width:55px;height:65px;object-fit:cover;border-radius:6px;border:1px solid #8b0d32">`;
+    }
+  });
+}
 
 window.render = function() {
   const list = document.getElementById('list');
+  if (!list) return;
   const ef = document.getElementById('eduF').value;
   const lf = document.getElementById('locF').value;
 
@@ -383,9 +391,11 @@ window.openM = function(mode) {
   document.getElementById('subBtn').innerText = isLoginMode ? 'ਲੌਗਇਨ ਕਰੋ (Login)' : 'ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)';
   document.getElementById('modal').classList.add('open');
 };
+
 window.openUserDashboard = function(u) {
   const dash = document.getElementById('userDash');
   const box = document.getElementById('userDashContent');
+  if (!dash || !box) return;
   const photosHtml = (u.photos && u.photos.length > 0)
     ? u.photos.map(src => `<img src="${src}" style="width:110px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #8b0d32">`).join('')
     : '<p style="color:#666;font-size:13px">ਕੋਈ ਫੋਟੋ ਅਪਲੋਡ ਨਹੀਂ ਕੀਤੀ ਗਈ।</p>';
@@ -405,8 +415,8 @@ window.openUserDashboard = function(u) {
 };
 
 window.logoutUser = function() {
-  document.getElementById('userDash').style.display = 'none';
-  document.getElementById('userDashContent').innerHTML = '';
+  const dash = document.getElementById('userDash');
+  if (dash) dash.style.display = 'none';
 };
 
 window.submitProfile = async function(e) {
@@ -418,18 +428,8 @@ window.submitProfile = async function(e) {
   if (isLoginMode) {
     const found = allProfiles.find(x => x.phone === phone && x.pass === pass);
     if (found) {
-        if (isLoginMode) {
-    const found = allProfiles.find(x => x.phone === phone && x.pass === pass);
-    if (found) {
       openUserDashboard(found);
       document.getElementById('regForm').reset();
-      document.getElementById('modal').classList.remove('open');
-    } else {
-      alert('ਗਲਤ ਮੋਬਾਈਲ ਨੰਬਰ/ਈਮੇਲ ਜਾਂ ਪਾਸਵਰਡ! ਪਹਿਲਾਂ Register ਕਰੋ।');
-    }
-    return;
-  }
- ${found.n}! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਦਾ ਸਟੇਟਸ: ${found.approved ? '✓ ਵੈਰੀਫਾਈਡ (ਲਾਈਵ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}`);
       document.getElementById('modal').classList.remove('open');
     } else {
       alert('ਗਲਤ ਮੋਬਾਈਲ ਨੰਬਰ/ਈਮੇਲ ਜਾਂ ਪਾਸਵਰਡ! ਪਹਿਲਾਂ Register ਕਰੋ।');
@@ -441,7 +441,7 @@ window.submitProfile = async function(e) {
   const lName = document.getElementById('rLastName').value.trim();
   const dob = document.getElementById('rDob').value;
   const city = document.getElementById('rCity').value.trim();
-  const photoFiles = document.getElementById('rPhotos').files;
+  const photoFiles = document.getElementById('rPhotos') ? document.getElementById('rPhotos').files : [];
 
   if (!fName || !lName || !dob || !city) {
     alert("ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾ ਨਾਮ, ਆਖਰੀ ਨਾਮ, ਜਨਮ ਮਿਤੀ ਅਤੇ ਸ਼ਹਿਰ ਜ਼ਰੂਰ ਭਰੋ।");
@@ -485,80 +485,5 @@ window.submitProfile = async function(e) {
       m: `${age} Yrs • ${city}`,
       e: document.getElementById('rEdu').value,
       d: document.getElementById('rDegree').value.trim(),
-      l: document.getElementById('rLoc').value,
-      p: document.getElementById('rPref').value.trim(),
-      idDoc: document.getElementById('rIdDoc').value.trim(),
-      photos: compressedPhotos,
-      phone: phone,
-      pass: pass,
-      approved: false,
-      createdAt: new Date().toISOString()
-    });
-
-    alert("🎉 ਮੁਬਾਰਕਾਂ! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਫੋਟੋਆਂ ਸਫਲਤਾਪੂਰਵਕ ਜਮ੍ਹਾਂ ਹੋ ਗਈਆਂ ਹਨ।");
-    document.getElementById('regForm').reset();
-    document.getElementById('photoPreview').innerHTML = '';
-    document.getElementById('modal').classList.remove('open');
-    loadFromFirebase();
-  } catch (err) {
-    alert("ਕੋਈ ਤਕਨੀਕੀ ਸਮੱਸਿਆ ਆਈ ਹੈ: " + err.message);
-  } finally {
-    btn.innerText = "ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)";
-    btn.disabled = false;
-  }
-};
-
-
-window.toggleGlobalMode = async function() {
-  paid = !paid;
-  updateModeUI();
-  await setDoc(doc(db, "settings", "appMode"), { paid: paid });
-  render();
-};
-
-function updateModeUI() {
-  document.getElementById('mTxt').innerText = paid ? "Paid Mode (ਪੇਡ)" : "Free Mode (ਮੁਫ਼ਤ)";
-  document.getElementById('mTxt').style.color = paid ? "#fbbf24" : "#4ade80";
-  document.getElementById('tBtn').innerText = paid ? "Free Mode ਚਾਲੂ ਕਰੋ 🎁" : "Paid Mode ਚਾਲੂ ਕਰੋ 💳";
-  document.getElementById('pBox').className = paid ? 'paid show' : 'paid';
-}
-
-function renderAdminList(dbProfiles) {
-  const box = document.getElementById('admList');
-  if (!dbProfiles.length) {
-    box.innerHTML = "<p style='font-size:12px;color:#9ca3af;margin-top:8px'>ਅਜੇ ਤੱਕ ਕੋਈ ਨਵੀਂ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨਹੀਂ ਆਈ।</p>";
-    return;
-  }
-  box.innerHTML = "";
-  dbProfiles.forEach(u => {
-    box.innerHTML += `<div class="adm-card">
-      <div style="font-size:12px">
-        <strong style="color:#fbbf24;font-size:14px">${u.n}</strong> (${u.g === 'girl' ? 'ਲੜਕੀ' : 'ਲੜਕਾ'} • ${u.l})<br>
-        📞 ਫ਼ੋਨ: <strong>${u.phone}</strong> | 🛡️ ID ਪਰੂਫ਼: <strong>${u.idDoc}</strong><br>
-        🎓 ${u.d} | ਸਟੇਟਸ: <span style="color:${u.approved ? '#4ade80' : '#f87171'}">${u.approved ? '✓ Approved' : '⏳ Pending'}</span>
-      </div>
-      <div>
-        ${!u.approved ? `<button onclick="approveUser('${u.id}')" style="background:#10b981;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:bold">✓ Approve</button>` : ''}
-        <button onclick="deleteUser('${u.id}')" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;margin-left:5px">🗑️ Delete</button>
-      </div>
-    </div>`;
-  });
-}
-
-window.approveUser = async function(id) {
-  await updateDoc(doc(db, "profiles", id), { approved: true });
-  alert("ਪ੍ਰੋਫਾਈਲ ਮਨਜ਼ੂਰ (Approve) ਹੋ ਗਈ ਹੈ! ਹੁਣ ਇਹ ਵੈੱਬਸਾਈਟ 'ਤੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।");
-  loadFromFirebase();
-};
-
-window.deleteUser = async function(id) {
-  if (confirm("ਕੀ ਤੁਸੀਂ ਪੱਕਾ ਇਸ ਪ੍ਰੋਫਾਈਲ ਨੂੰ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?")) {
-    await deleteDoc(doc(db, "profiles", id));
-    loadFromFirebase();
-  }
-};
-
-loadFromFirebase();
-</script>
 </body>
 </html>
