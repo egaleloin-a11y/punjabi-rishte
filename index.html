@@ -54,13 +54,15 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 .adm-panel{display:none;background:#1f2937;color:#fff;padding:20px;border-radius:16px;margin:15px 0;border:2px solid #fbbf24}
 .adm-panel.open{display:block}
 .adm-card{background:#374151;padding:12px;border-radius:10px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.blur{filter:blur(7px);transform:scale(1.2)}
+.stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;background:#fff1f2;border:2px solid #8b0d32;border-radius:12px;padding:10px;margin:15px 0 0;font-size:15px;color:#8b0d32}
 </style>
 </head>
 <body>
 
 <div class="admin-bar">
   <div>🛡️ <strong>PunjabiRishte.in</strong> • ਮੌਜੂਦਾ ਸਟੇਟਸ: <strong id="mTxt" style="color:#4ade80">Free Mode (100% ਮੁਫ਼ਤ)</strong></div>
-  <button onclick="adminLogin()" class="btn-gold">🔐 Admin Login</button>
+  <div id="authBox"></div>
 </div>
 
 <div class="desktop-wrap">
@@ -68,16 +70,24 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #4b5563;padding-bottom:10px">
       <h3 style="color:#fbbf24">👑 ਐਡਮਿਨ ਕੰਟਰੋਲ ਪੈਨਲ (Live Database)</h3>
       <div>
-        <button onclick="toggleGlobalMode()" id="tBtn" class="btn-gold">Paid Mode ਚਾਲੂ ਕਰੋ 💳</button>
-        <button onclick="document.getElementById('admPanel').classList.remove('open')" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:8px;margin-left:8px;cursor:pointer">ਬੰਦ ਕਰੋ</button>
+        <button onclick="toggleGlobalMode()" id="tBtn" class="btn-gold">Paid Mode ਚਾਲੂ/ਬੰਦ 💳</button>
+        <button onclick="closeAdmin()" style="background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:8px;margin-left:8px;cursor:pointer">ਬੰਦ ਕਰੋ</button>
       </div>
     </div>
-    <p style="font-size:12px;color:#d1d5db;margin-top:8px">ਹੇਠਾਂ ਸਾਰੀਆਂ ਨਵੀਆਂ ਅਤੇ ਪੁਰਾਣੀਆਂ ਪ੍ਰੋਫਾਈਲਾਂ ਹਨ (ਸਿਰਫ਼ ਤੁਸੀਂ ਇੱਥੇ ਮੋਬਾਈਲ ਨੰਬਰ ਤੇ ID ਦੇਖ ਸਕਦੇ ਹੋ):</p>
+    <p style="font-size:12px;color:#d1d5db;margin-top:8px">ਹੇਠਾਂ ਸਾਰੀਆਂ ਨਵੀਆਂ ਅਤੇ ਪੁਰਾਣੀਆਂ ਪ੍ਰੋਫਾਈਲਾਂ ਹਨ:</p>
     <div id="admList">ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...</div>
   </div>
 
+  <div id="userDash" style="display:none;background:#fff1f2;border:2px solid #8b0d32;border-radius:16px;padding:18px;margin-bottom:15px">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #fecdd3;padding-bottom:10px;margin-bottom:12px">
+      <h3 style="color:#8b0d32">👤 ਮੇਰੀ ਪ੍ਰੋਫਾਈਲ (My Profile)</h3>
+      <button onclick="logoutUser()" style="background:#111827;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-weight:bold;cursor:pointer">Logout (ਬਾਹਰ ਆਓ)</button>
+    </div>
+    <div id="userDashContent"></div>
+  </div>
+
   <div class="top-nav">
-    <span class="v-pill">🛡️ 100% ਸਰਕਾਰੀ ID ਵੈਰੀਫਾਈਡ ਅਤੇ ਸੁਰੱਖਿਅਤ ਪਲੇਟਫਾਰਮ</span>
+    <span class="v-pill">🛡️ ਸੁਰੱਖਿਅਤ ਪਲੇਟਫਾਰਮ</span>
     <span style="color:#2563eb;font-weight:700">Associate Partners • ਸੁਰੱਖਿਆ ਨਿਯਮ</span>
   </div>
 
@@ -95,8 +105,8 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
       <p class="sub">ਆਪਣੀ ਪੜ੍ਹਾਈ ਅਤੇ ਸੋਚ ਦੇ ਹਾਣੀ ਜੀਵਨ ਸਾਥੀ ਦੀ ਤਲਾਸ਼ ਕਰੋ — ਹਰ ਪੜ੍ਹੇ-ਲਿਖੇ ਅਤੇ ਮਿਹਨਤੀ ਪੰਜਾਬੀ ਪਰਿਵਾਰ ਦੀ ਪਹਿਲੀ ਪਸੰਦ।</p>
 
       <div class="btns">
-        <button onclick="openM('reg')" class="b-reg">Register (ਨਵੀਂ ਪ੍ਰੋਫਾਈਲ)</button>
-        <button onclick="openM('log')" class="b-log">Login</button>
+        <button onclick="registerClick()" class="b-reg">Register (ਨਵੀਂ ਪ੍ਰੋਫਾਈਲ)</button>
+        <button onclick="loginClick()" class="b-log">Login (Google)</button>
       </div>
 
       <button onclick="document.getElementById('sd').classList.toggle('open')" class="s-btn">
@@ -131,12 +141,20 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
             <option value="ਦੁਬਈ">ਦੁਬਈ / ਯੂ.ਏ.ਈ. (UAE / Gulf)</option>
           </select>
         </div>
+        <div>
+          <label class="f-lbl">🪔 ਕਾਸਟ (Caste):</label>
+          <select id="casteF" onchange="render()"></select>
+        </div>
+        <div>
+          <label class="f-lbl">💍 ਸਟੇਟਸ (Marital Status):</label>
+          <select id="statF" onchange="render()"></select>
+        </div>
       </div>
     </div>
 
     <div class="right-col">
       <img src="couple.jpg" alt="Punjabi Couple" class="couple-img">
-      <div class="hero-tag">✓ ID ਵੈਰੀਫਾਈਡ  •  ✓ ਪੜ੍ਹਾਈ ਮੁਤਾਬਕ ਮੈਚਿੰਗ  •  ✓ 100% ਗੁਪਤ</div>
+      <div class="hero-tag">✓ ਪੜ੍ਹਾਈ ਮੁਤਾਬਕ ਮੈਚਿੰਗ  •  ✓ 100% ਗੁਪਤ</div>
     </div>
   </div>
 
@@ -146,6 +164,8 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
     <button onclick="alert('ਪੇਮੈਂਟ ਲਈ ਐਡਮਿਨ ਨਾਲ ਸੰਪਰਕ ਕਰੋ ਜਾਂ Razorpay/Stripe ਲਿੰਕ ਖੋਲ੍ਹੋ!')" class="c-btn">ਪਲਾਨ ਖਰੀਦੋ</button>
   </div>
 
+  <div id="stats" class="stats"></div>
+
   <div class="tabs">
     <button id="bTab" onclick="setG('boy')" class="tab">🚹 Boys Profiles</button>
     <button id="gTab" onclick="setG('girl')" class="tab active">🚺 Girls Profiles</button>
@@ -153,9 +173,8 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
   <div id="list" class="list"></div>
 </div>
-<a href="mailto:support@punjabirishte.in?subject=PunjabiRishte%20Help" class="help">
-  📧 ਮਦਦ ਲਈ ਈਮੇਲ ਕਰੋ
-</a>
+
+<a href="mailto:support@punjabirishte.in?subject=PunjabiRishte%20Help" class="help">📧 ਮਦਦ ਲਈ ਈਮੇਲ ਕਰੋ</a>
 
 <div id="modal" class="modal">
   <div class="m-body">
@@ -165,14 +184,35 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
     </div>
 
     <form id="regForm" onsubmit="submitProfile(event)">
+      <div id="rEmailBox" style="font-size:12px;font-weight:700;color:#047857;margin-bottom:8px"></div>
       <div id="rOnly">
-        <label class="f-lbl">ਪ੍ਰੋਫਾਈਲ ਕਿਸ ਦੀ ਹੈ?</label>
+        <label class="f-lbl">⚧ ਲਿੰਗ (Gender):</label>
         <select id="rGender" style="margin-bottom:8px">
-          <option value="girl">🚺 ਲੜਕੀ (Bride / Girl)</option>
-          <option value="boy">🚹 ਲੜਕਾ (Groom / Boy)</option>
+          <option value="girl">🚺 ਲੜਕੀ (Female / Girl)</option>
+          <option value="boy">🚹 ਲੜਕਾ (Male / Boy)</option>
         </select>
-        <input type="text" id="rName" required placeholder="ਪੂਰਾ ਨਾਮ (Full Name)">
-        <input type="text" id="rMeta" required placeholder="ਉਮਰ, ਕੱਦ ਅਤੇ ਸ਼ਹਿਰ (ਜਿਵੇਂ: 26 Yrs • 5'6&quot; • ਲੁਧਿਆਣਾ)">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label class="f-lbl">ਪਹਿਲਾ ਨਾਮ (First Name):</label>
+            <input type="text" id="rFirstName" placeholder="ਜਿਵੇਂ: ਹਰਪ੍ਰੀਤ">
+          </div>
+          <div>
+            <label class="f-lbl">ਆਖਰੀ ਨਾਮ / ਗੋਤ (Last Name):</label>
+            <input type="text" id="rLastName" placeholder="ਜਿਵੇਂ: ਸਿੰਘ / ਕੌਰ">
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label class="f-lbl">🎂 ਜਨਮ ਮਿਤੀ (Date of Birth):</label>
+            <input type="date" id="rDob">
+          </div>
+          <div>
+            <label class="f-lbl">🏙️ ਸ਼ਹਿਰ (City):</label>
+            <input type="text" id="rCity" placeholder="ਜਿਵੇਂ: ਲੁਧਿਆਣਾ / ਟੋਰਾਂਟੋ">
+          </div>
+        </div>
 
         <label class="f-lbl">🎓 ਪੜ੍ਹਾਈ ਚੁਣੋ (Education):</label>
         <select id="rEdu" style="margin-bottom:8px">
@@ -185,7 +225,27 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
           <option value="MBA">MBA / CA</option>
           <option value="Masters">ਮਾਸਟਰਜ਼ / PhD</option>
         </select>
-        <input type="text" id="rDegree" required placeholder="ਡਿਗਰੀ ਅਤੇ ਕੰਮ ਦਾ ਵੇਰਵਾ (ਜਿਵੇਂ: B.Tech • Software Engineer)">
+        <input type="text" id="rDegree" placeholder="ਡਿਗਰੀ ਅਤੇ ਕੰਮ ਦਾ ਵੇਰਵਾ (ਜਿਵੇਂ: B.Tech • Software Engineer)">
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div>
+            <label class="f-lbl">🪔 ਕਾਸਟ (Caste):</label>
+            <select id="rCaste" style="margin-bottom:8px"></select>
+          </div>
+          <div>
+            <label class="f-lbl">💍 ਸਟੇਟਸ (Status):</label>
+            <select id="rStatus" style="margin-bottom:8px"></select>
+          </div>
+        </div>
+
+        <label class="f-lbl">💰 ਸਾਲ ਦੀ ਆਮਦਨ (Annual Income):</label>
+        <input type="text" id="rIncome" placeholder="ਜਿਵੇਂ: ₹8 ਲੱਖ / $60,000 CAD">
+
+        <label class="f-lbl">🔎 ਤੁਸੀਂ ਕਿੰਨੀ ਉਮਰ ਤੋਂ ਕਿੰਨੀ ਉਮਰ ਤੱਕ ਦਾ ਸਾਥੀ ਲੱਭ ਰਹੇ ਹੋ?</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <input type="number" id="rAgeMin" min="18" max="80" placeholder="ਤੋਂ (ਜਿਵੇਂ: 24)">
+          <input type="number" id="rAgeMax" min="18" max="80" placeholder="ਤੱਕ (ਜਿਵੇਂ: 28)">
+        </div>
 
         <label class="f-lbl">🌍 ਮੌਜੂਦਾ ਦੇਸ਼ (Country):</label>
         <select id="rLoc" style="margin-bottom:8px">
@@ -199,12 +259,14 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
           <option value="ਦੁਬਈ">ਦੁਬਈ / ਯੂ.ਏ.ਈ. (UAE)</option>
         </select>
 
-        <textarea id="rPref" rows="2" required placeholder="ਕਿਸ ਤਰ੍ਹਾਂ ਦਾ ਜੀਵਨ ਸਾਥੀ ਚਾਹੀਦਾ ਹੈ? (Partner Preference)"></textarea>
-        <input type="text" id="rIdDoc" required placeholder="🛡️ ID ਪਰੂਫ਼ ਨੰਬਰ (Aadhaar / Passport Last 4 Digits - ਸਿਰਫ਼ ਐਡਮਿਨ ਲਈ)">
+        <textarea id="rPref" rows="2" placeholder="ਕਿਸ ਤਰ੍ਹਾਂ ਦਾ ਜੀਵਨ ਸਾਥੀ ਚਾਹੀਦਾ ਹੈ? (Partner Preference)"></textarea>
+        <input type="text" id="rIdDoc" placeholder="🛡️ ID ਪਰੂਫ਼ ਨੰਬਰ (Aadhaar / Passport Last 4 Digits - ਸਿਰਫ਼ ਐਡਮਿਨ ਲਈ)">
+        <label class="f-lbl">📸 ਆਪਣੀਆਂ ਫੋਟੋਆਂ ਚੁਣੋ (ਘੱਟੋ-ਘੱਟ 1, ਵੱਧ ਤੋਂ ਵੱਧ 3 ਫੋਟੋਆਂ):</label>
+        <input type="file" id="rPhotos" accept="image/*" multiple style="background:#fff;padding:6px">
+        <div id="photoPreview" style="display:flex;gap:8px;margin-bottom:8px"></div>
       </div>
 
-      <input type="text" id="rPhone" required placeholder="ਮੋਬਾਈਲ ਨੰਬਰ (WhatsApp) ਜਾਂ ਈਮੇਲ (ਗੁਪਤ ਰਹੇਗਾ)">
-      <input type="password" id="rPass" required placeholder="ਪਾਸਵਰਡ ਬਣਾਓ / ਭਰੋ (Password)">
+      <input type="tel" id="rPhone" required placeholder="ਮੋਬਾਈਲ ਨੰਬਰ (WhatsApp) - ਗੁਪਤ ਰਹੇਗਾ">
       <button type="submit" id="subBtn" class="b-log" style="width:100%">ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)</button>
     </form>
   </div>
@@ -212,7 +274,11 @@ input,textarea{width:100%;padding:9px;border:1px solid #ccc;border-radius:8px;ma
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, where, getDocs, getDoc, setDoc, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+// ⚠️ ਇੱਥੇ ਆਪਣੀ ਐਡਮਿਨ Gmail ਲਿਖੋ (ਇਹੀ ਈਮੇਲ Firestore Rules ਵਿੱਚ ਵੀ ਲਿਖਣੀ ਹੈ)
+const ADMIN_EMAIL = 'YOUR_EMAIL@gmail.com';
 
 const firebaseConfig = {
   apiKey: "AIzaSyDLZwwjq_VOewmC_TTqWOxyf0hVw0CX_YM",
@@ -225,10 +291,59 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
 let g = 'girl';
 let paid = false;
-let isLoginMode = false;
+let authUser = null;     // Google ਨਾਲ ਲੌਗਇਨ ਯੂਜ਼ਰ
+let myProfile = null;    // ਇਸ ਯੂਜ਼ਰ ਦੀ ਆਪਣੀ ਪ੍ਰੋਫਾਈਲ (ਜੇ ਬਣੀ ਹੈ)
+let isAdmin = false;
+let photosMap = {};      // ਸਾਫ਼ ਫੋਟੋਆਂ (ਸਿਰਫ਼ ਮੈਂਬਰਾਂ ਨੂੰ ਮਿਲਦੀਆਂ ਹਨ)
+let privMap = {};        // ਫ਼ੋਨ / ID (ਸਿਰਫ਼ ਐਡਮਿਨ ਨੂੰ)
+let loadedOnce = false;
+
+// ਯੂਜ਼ਰ ਦਾ ਲਿਖਿਆ ਟੈਕਸਟ ਸੁਰੱਖਿਅਤ ਬਣਾਉਣ ਲਈ (XSS ਤੋਂ ਬਚਾਅ)
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const castes = [
+  'ਜੱਟ', 'ਖੱਤਰੀ', 'ਅਰੋੜਾ', 'ਰਾਮਗੜ੍ਹੀਆ (ਤਰਖਾਣ / ਲੋਹਾਰ)', 'ਸੈਣੀ', 'ਬ੍ਰਾਹਮਣ', 'ਰਾਜਪੂਤ',
+  'ਮਹਾਜਨ / ਬਾਣੀਆ', 'ਕੰਬੋਜ', 'ਲੁਬਾਣਾ', 'ਗੁੱਜਰ', 'ਝੀਰ / ਮਹਿਰਾ', 'ਨਾਈ', 'ਸੁਨਿਆਰ',
+  'ਘੁਮਿਆਰ / ਪ੍ਰਜਾਪਤ', 'ਅਦ ਧਰਮੀ / ਰਵਿਦਾਸੀਆ', 'ਵਾਲਮੀਕਿ', 'ਮਜ੍ਹਬੀ ਸਿੱਖ',
+  'ਹੋਰ', 'ਜਾਤ-ਪਾਤ ਨਹੀਂ ਮੰਨਦੇ'
+];
+const statuses = ['ਕੁਆਰਾ / ਕੁਆਰੀ (Single)', 'ਤਲਾਕਸ਼ੁਦਾ (Divorced)', 'ਵਿਧਵਾ / ਵਿਧੁਰ (Widowed)', 'ਵੱਖ ਹੋਏ (Separated)'];
+
+function fillSelect(id, list, allLabel) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = (allLabel ? `<option value="all">${allLabel}</option>` : '') +
+    list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+}
+fillSelect('casteF', castes, 'ਸਾਰੀਆਂ ਕਾਸਟਾਂ (All Castes)');
+fillSelect('rCaste', castes);
+fillSelect('statF', statuses, 'ਸਾਰੇ (All)');
+fillSelect('rStatus', statuses);
+
+function extraInfo(x) {
+  const bits = [];
+  if (x.status) bits.push('💍 ' + esc(x.status));
+  if (x.caste) bits.push('🪔 ' + esc(x.caste));
+  if (x.income) bits.push('💰 ' + esc(x.income));
+  let html = bits.length ? `<div style="font-size:11px;color:#374151;margin-top:4px">${bits.join(' • ')}</div>` : '';
+  if (x.prefAgeMin && x.prefAgeMax) {
+    html += `<div style="font-size:11px;color:#374151;margin-top:2px">🔎 ਪਸੰਦ ਦੀ ਉਮਰ: ${esc(x.prefAgeMin)}–${esc(x.prefAgeMax)} ਸਾਲ</div>`;
+  }
+  return html;
+}
+
+function updateStats() {
+  const el = document.getElementById('stats');
+  if (!el) return;
+  const real = allProfiles.filter(x => x.approved === true && !String(x.id).startsWith('s'));
+  const b = real.filter(x => x.g === 'boy').length;
+  const gl = real.filter(x => x.g === 'girl').length;
+  el.innerHTML = `🚹 ਲੜਕੇ: <strong>${b}</strong> &nbsp;•&nbsp; 🚺 ਲੜਕੀਆਂ: <strong>${gl}</strong> &nbsp;•&nbsp; ਕੁੱਲ ਪ੍ਰੋਫਾਈਲਾਂ: <strong>${b + gl}</strong>`;
+}
 
 const sampleData = [
   {id:"s1",n:"Dr. Mansi",g:"girl",m:"29 Yrs • 5'5\" • ਚੰਡੀਗੜ੍ਹ (ਪੰਜਾਬ)",l:"ਪੰਜਾਬ",e:"Doctor",d:"BAMS Doctor • Resident Medical Officer",p:"ਪੜ੍ਹਿਆ-ਲਿਖਿਆ, ਡਾਕਟਰ ਜਾਂ ਚੰਗੇ ਅਹੁਦੇ 'ਤੇ ਕੰਮ ਕਰਨ ਵਾਲਾ ਸਾਥੀ।",i:"👩‍⚕️",approved:true},
@@ -239,28 +354,133 @@ const sampleData = [
 
 let allProfiles = [...sampleData];
 
-async function loadFromFirebase() {
-  try {
-    const setSnap = await getDoc(doc(db, "settings", "appMode"));
-    if (setSnap.exists()) {
-      paid = setSnap.data().paid || false;
-      updateModeUI();
-    }
+function updateModeUI() {
+  const mTxt = document.getElementById('mTxt');
+  if (mTxt) {
+    mTxt.innerText = paid ? "Paid Mode (ਮੈਂਬਰਸ਼ਿਪ ਚਾਲੂ)" : "Free Mode (100% ਮੁਫ਼ਤ)";
+    mTxt.style.color = paid ? "#fbbf24" : "#4ade80";
+  }
+  const pBox = document.getElementById('pBox');
+  if (pBox) pBox.classList.toggle('show', paid);
+}
 
-    const querySnapshot = await getDocs(collection(db, "profiles"));
-    const dbProfiles = [];
-    querySnapshot.forEach((docSnap) => {
-      dbProfiles.push({ id: docSnap.id, ...docSnap.data() });
-    });
-    allProfiles = [...dbProfiles, ...sampleData];
-    render();
-    renderAdminList(dbProfiles);
-  } catch (err) {
-    console.error("Database Error:", err);
-    render();
+function renderAuthBox() {
+  const box = document.getElementById('authBox');
+  if (!box) return;
+  if (authUser) {
+    box.innerHTML = `👤 <span id="authEmail"></span> <button class="btn-gold" onclick="logoutUser()" style="margin-left:8px">Logout</button>`;
+    document.getElementById('authEmail').textContent = authUser.email || '';
+  } else {
+    box.innerHTML = '';
   }
 }
 
+// ---------- ਡਾਟਾ ਲੋਡ ----------
+async function loadData() {
+  isAdmin = !!(authUser && authUser.emailVerified && authUser.email &&
+               authUser.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+  try {
+    try {
+      const setSnap = await getDoc(doc(db, "settings", "appMode"));
+      if (setSnap.exists()) paid = setSnap.data().paid || false;
+    } catch (e) { console.error("settings:", e); }
+    updateModeUI();
+
+    const base = collection(db, "profiles");
+    const snap = await getDocs(isAdmin ? base : query(base, where("approved", "==", true)));
+    const dbProfiles = [];
+    snap.forEach(d => dbProfiles.push({ ...d.data(), id: d.id }));
+
+    myProfile = null;
+    if (authUser) {
+      const mine = await getDoc(doc(db, "profiles", authUser.uid));
+      if (mine.exists()) myProfile = { ...mine.data(), id: mine.id };
+    }
+
+    photosMap = {};
+    privMap = {};
+    if (myProfile || isAdmin) {
+      const ps = await getDocs(collection(db, "photos"));
+      ps.forEach(d => { photosMap[d.id] = d.data().photos || []; });
+    }
+    if (isAdmin) {
+      const pv = await getDocs(collection(db, "private"));
+      pv.forEach(d => { privMap[d.id] = d.data(); });
+    }
+    allProfiles = [...dbProfiles, ...sampleData];
+  } catch (err) {
+    console.error("Database Error:", err);
+  }
+  loadedOnce = true;
+  renderAuthBox();
+  render();
+  checkAdmin();
+}
+
+onAuthStateChanged(auth, async (u) => {
+  if ((u ? u.uid : null) === (authUser ? authUser.uid : null) && loadedOnce) return;
+  authUser = u;
+  await loadData();
+});
+
+// ---------- Google ਲੌਗਇਨ ----------
+async function googleLogin() {
+  try {
+    const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+    authUser = cred.user;
+    await loadData();
+    return true;
+  } catch (e) {
+    if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
+      console.error(e);
+      alert('Google ਲੌਗਇਨ ਨਹੀਂ ਹੋ ਸਕਿਆ (' + e.code + ')। Firebase ਵਿੱਚ Authorized domains ਚੈੱਕ ਕਰੋ।');
+    }
+    return false;
+  }
+}
+
+window.loginClick = async function() {
+  if (!authUser) {
+    const ok = await googleLogin();
+    if (!ok) return;
+  }
+  if (myProfile) {
+    openUserDashboard(myProfile);
+  } else if (isAdmin) {
+    location.hash = '#admin';
+    checkAdmin();
+  } else {
+    alert('ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਅਜੇ ਨਹੀਂ ਬਣੀ। ਕਿਰਪਾ ਕਰਕੇ ਹੇਠਾਂ ਫਾਰਮ ਭਰੋ।');
+    openRegisterModal();
+  }
+};
+
+window.registerClick = async function() {
+  if (!authUser) {
+    const ok = await googleLogin();
+    if (!ok) return;
+  }
+  if (myProfile) {
+    alert('ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਪਹਿਲਾਂ ਹੀ ਬਣੀ ਹੋਈ ਹੈ।');
+    openUserDashboard(myProfile);
+  } else {
+    openRegisterModal();
+  }
+};
+
+function openRegisterModal() {
+  document.getElementById('rEmailBox').textContent = authUser ? '✅ Google ਖਾਤਾ: ' + authUser.email : '';
+  document.getElementById('modal').classList.add('open');
+}
+
+window.logoutUser = async function() {
+  try { await signOut(auth); } catch (e) { console.error(e); }
+  const dash = document.getElementById('userDash');
+  if (dash) dash.style.display = 'none';
+  closeAdmin();
+};
+
+// ---------- ਪ੍ਰਦਰਸ਼ਨ ----------
 window.setG = function(x) {
   g = x;
   document.getElementById('bTab').className = x === 'boy' ? 'tab active' : 'tab';
@@ -268,153 +488,330 @@ window.setG = function(x) {
   render();
 };
 
+function compressImage(file, maxW = 450, quality = 0.72) {
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+const rPhotosEl = document.getElementById('rPhotos');
+if (rPhotosEl) {
+  rPhotosEl.addEventListener('change', async function() {
+    const prev = document.getElementById('photoPreview');
+    if (prev) prev.innerHTML = '';
+    if (this.files.length > 3) {
+      alert("⚠️ ਤੁਸੀਂ ਵੱਧ ਤੋਂ ਵੱਧ 3 ਫੋਟੋਆਂ ਹੀ ਚੁਣ ਸਕਦੇ ਹੋ!");
+      this.value = '';
+      return;
+    }
+    for (const file of this.files) {
+      const url = await compressImage(file);
+      if (prev) prev.innerHTML += `<img src="${url}" style="width:55px;height:65px;object-fit:cover;border-radius:6px;border:1px solid #8b0d32">`;
+    }
+  });
+}
+
 window.render = function() {
   const list = document.getElementById('list');
+  if (!list) return;
   const ef = document.getElementById('eduF').value;
   const lf = document.getElementById('locF').value;
+  const cf = document.getElementById('casteF').value;
+  const sf = document.getElementById('statF').value;
+  updateStats();
 
-  const f = allProfiles.filter(x => x.approved === true && x.g === g && (ef === 'all' || x.e === ef) && (lf === 'all' || x.l === lf));
-  list.innerHTML = f.length ? '' : '<p style="text-align:center;color:#666;padding:15px">ਇਸ ਫਿਲਟਰ ਮੁਤਾਬਕ ਅਜੇ ਕੋਈ ਪ੍ਰੋਫਾਈਲ ਨਹੀਂ ਹੈ।</p>';
+  const memberView = !!(myProfile || isAdmin);
 
-  f.forEach(x => {
-    const icon = x.i || (x.g === 'girl' ? '👩' : '🧔');
-    const b = paid
-      ? `<button onclick="alert('ਸੰਪਰਕ ਕਰਨ ਲਈ ਉੱਪਰ ਦਿੱਤੇ ਮੈਂਬਰਸ਼ਿਪ ਪਲਾਨ ਲਓ।')" class="c-btn p">🔒 ਪਲਾਨ ਲਓ</button>`
-      : `<button onclick="alert('ਰਿਸ਼ਤੇ ਦੀ ਬੇਨਤੀ ਭੇਜ ਦਿੱਤੀ ਗਈ ਹੈ! ਐਡਮਿਨ ਜਲਦ ਸੰਪਰਕ ਕਰਵਾਏਗਾ।')" class="c-btn">💌 ਰਿਸ਼ਤੇ ਦੀ ਬੇਨਤੀ ਭੇਜੋ (ਮੁਫ਼ਤ)</button>`;
+  const f = allProfiles.filter(x => x.approved === true && x.g === g && (ef === 'all' || x.e === ef) && (lf === 'all' || x.l === lf) && (cf === 'all' || x.caste === cf) && (sf === 'all' || x.status === sf));
 
-    list.innerHTML += `<div class="card">
-      <div class="ava"><span style="font-size:38px;filter:blur(1.5px)">${icon}</span><div class="lock">🔒 ਗੁਪਤ</div></div>
-      <div style="flex:1">
-        <div style="display:flex;justify-content:space-between"><strong>${x.n}</strong><span style="background:#dcfce7;color:#166534;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:bold">✓ ID Verified</span></div>
-        <div style="font-size:12px;color:#555;margin:2px 0">${x.m} • ${x.l}</div>
-        <div style="font-size:12px">🎓 ${x.d}</div>
-        <div style="font-size:11px;color:#666;font-style:italic;margin-top:4px">"ਪਸੰਦ: ${x.p}"</div>
-        ${b}
-      </div>
-    </div>`;
-  });
-};
-
-window.openM = function(t) {
-  isLoginMode = (t === 'log');
-  document.getElementById('modal').classList.add('open');
-  document.getElementById('mTitle').innerText = isLoginMode ? 'ਲੌਗਇਨ ਕਰੋ (Member Login)' : 'ਨਵੀਂ ਪ੍ਰੋਫਾਈਲ ਬਣਾਓ (Register)';
-  document.getElementById('rOnly').style.display = isLoginMode ? 'none' : 'block';
-  document.getElementById('subBtn').innerText = isLoginMode ? 'ਲੌਗਇਨ ਕਰੋ' : 'ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)';
-
-  ['rName','rMeta','rDegree','rPref','rIdDoc'].forEach(id => {
-    document.getElementById(id).required = !isLoginMode;
-  });
-};
-
-window.submitProfile = async function(e) {
-  e.preventDefault();
-  const btn = document.getElementById('subBtn');
-  const phone = document.getElementById('rPhone').value.trim();
-  const pass = document.getElementById('rPass').value.trim();
-
-  if (isLoginMode) {
-    const found = allProfiles.find(u => u.phone === phone && u.pass === pass);
-    if (found) {
-      alert(`ਜੀ ਆਇਆਂ ਨੂੰ ${found.n}! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਦਾ ਸਟੇਟਸ: ${found.approved ? '✓ ਵੈਰੀਫਾਈਡ (ਲਾਈਵ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}`);
-      document.getElementById('modal').classList.remove('open');
-    } else {
-      alert('ਗਲਤ ਮੋਬਾਈਲ ਨੰਬਰ/ਈਮੇਲ ਜਾਂ ਪਾਸਵਰਡ! ਪਹਿਲਾਂ Register ਕਰੋ।');
-    }
+  if (!f.length) {
+    list.innerHTML = '<p style="text-align:center;color:#666;padding:15px">ਇਸ ਫਿਲਟਰ ਮੁਤਾਬਕ ਅਜੇ ਕੋਈ ਪ੍ਰੋਫਾਈਲ ਨਹੀਂ ਹੈ।</p>';
     return;
   }
 
-  btn.innerText = "ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...";
+  let html = '';
+  f.forEach(x => {
+    const icon = x.i || (x.g === 'girl' ? '👩' : '🧔');
+    const full = photosMap[x.id];
+    let photoHtml, badge;
+    if (memberView && full && full.length) {
+      photoHtml = `<img src="${esc(full[0])}" style="width:100%;height:100%;object-fit:cover">`;
+      badge = full.length > 1 ? `<div class="lock">${full.length} ਫੋਟੋਆਂ</div>` : '';
+    } else if (x.thumb) {
+      photoHtml = `<img src="${esc(x.thumb)}" class="blur" style="width:100%;height:100%;object-fit:cover">`;
+      badge = memberView ? '' : `<div class="lock">🔒 ਲੌਗਇਨ ਕਰੋ</div>`;
+    } else {
+      photoHtml = `<span style="font-size:38px">${esc(icon)}</span>`;
+      badge = '';
+    }
+
+    html += `
+      <div class="card">
+        <div class="ava">${photoHtml}${badge}</div>
+        <div style="flex:1">
+          <div style="font-weight:800;font-size:15px;color:#111827">${esc(x.n)}</div>
+          <div style="font-size:12px;color:#6b7280;margin:2px 0">${esc(x.m)} • <strong>${esc(x.l)}</strong></div>
+          <div style="font-size:12px;color:#8b0d32;font-weight:700">${esc(x.d)}</div>
+          ${extraInfo(x)}
+          <div style="font-size:11px;color:#4b5563;margin-top:4px">${esc(x.p)}</div>
+          <button data-name="${esc(x.n)}" onclick="contactUser(this.dataset.name)" class="c-btn ${paid ? 'p' : ''}">${paid ? '🔒 ਸੰਪਰਕ ਖੋਲ੍ਹੋ (Paid)' : '📞 ਸੰਪਰਕ ਕਰੋ (Free)'}</button>
+        </div>
+      </div>`;
+  });
+  list.innerHTML = html;
+};
+
+window.contactUser = function(name) {
+  if (!authUser) {
+    alert('ਸੰਪਰਕ ਕਰਨ ਲਈ ਪਹਿਲਾਂ Google ਨਾਲ ਲੌਗਇਨ ਕਰੋ।');
+    return;
+  }
+  if (paid) {
+    alert(`💳 Paid Mode ਚਾਲੂ ਹੈ: ${name} ਦਾ ਨੰਬਰ ਦੇਖਣ ਲਈ ਮੈਂਬਰਸ਼ਿਪ ਲਓ।`);
+  } else {
+    alert(`✅ Free Mode: ${name} ਨਾਲ ਸੰਪਰਕ ਕਰਨ ਲਈ ਸੁਰੱਖਿਆ ਵੈਰੀਫਿਕੇਸ਼ਨ ਪੂਰੀ ਕਰੋ।`);
+  }
+};
+
+// ---------- ਯੂਜ਼ਰ ਦੀ ਆਪਣੀ ਪ੍ਰੋਫਾਈਲ ----------
+window.openUserDashboard = function(u) {
+  const dash = document.getElementById('userDash');
+  const box = document.getElementById('userDashContent');
+  if (!dash || !box) return;
+  const own = photosMap[u.id] || [];
+  const photosHtml = own.length
+    ? own.map(src => `<img src="${esc(src)}" style="width:110px;height:135px;object-fit:cover;border-radius:10px;border:2px solid #8b0d32">`).join('')
+    : '<p style="color:#666;font-size:13px">ਕੋਈ ਫੋਟੋ ਅਪਲੋਡ ਨਹੀਂ ਕੀਤੀ ਗਈ।</p>';
+
+  box.innerHTML = `
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${photosHtml}</div>
+    <div style="font-size:16px;font-weight:800;color:#111827">${esc(u.n)} (${u.g === 'girl' ? '🚺 ਲੜਕੀ' : '🚹 ਲੜਕਾ'})</div>
+    <div style="font-size:13px;color:#374151;margin-top:4px">📍 ${esc(u.m)} • <strong>${esc(u.l)}</strong></div>
+    <div style="font-size:13px;color:#8b0d32;font-weight:700;margin-top:4px">🎓 ${esc(u.e)} — ${esc(u.d)}</div>
+    ${extraInfo(u)}
+    <div style="font-size:13px;color:#4b5563;margin-top:4px">💬 ${esc(u.p)}</div>
+    <div style="margin-top:10px;display:inline-block;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:bold;background:${u.approved ? '#dcfce7' : '#fef3c7'};color:${u.approved ? '#166534' : '#92400e'}">
+      ਸਟੇਟਸ: ${u.approved ? '✓ ਮਨਜ਼ੂਰ (ਵੈੱਬਸਾਈਟ ਤੇ ਲਾਈਵ ਹੈ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #fecdd3">
+      <label class="f-lbl">📸 ਫੋਟੋਆਂ ਜੋੜੋ / ਬਦਲੋ (1 ਤੋਂ 3 ਫੋਟੋਆਂ, ਪੁਰਾਣੀਆਂ ਦੀ ਥਾਂ ਨਵੀਆਂ ਲੱਗਣਗੀਆਂ):</label>
+      <input type="file" id="dashPhotos" accept="image/*" multiple style="background:#fff;padding:6px">
+      <button id="dashPhotoBtn" onclick="updatePhotos()" class="b-log" style="width:100%;padding:9px;font-size:14px">ਫੋਟੋਆਂ ਸੇਵ ਕਰੋ</button>
+    </div>
+  `;
+  dash.style.display = 'block';
+  dash.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.updatePhotos = async function() {
+  if (!authUser || !myProfile) return;
+  const files = document.getElementById('dashPhotos').files;
+  if (files.length < 1 || files.length > 3) {
+    alert("⚠️ ਕਿਰਪਾ ਕਰਕੇ 1 ਤੋਂ 3 ਫੋਟੋਆਂ ਚੁਣੋ!");
+    return;
+  }
+  const btn = document.getElementById('dashPhotoBtn');
+  btn.disabled = true;
+  btn.innerText = "ਫੋਟੋਆਂ ਸੇਵ ਹੋ ਰਹੀਆਂ ਹਨ...";
+  try {
+    const photos = [];
+    for (const file of files) photos.push(await compressImage(file));
+    const thumb = await compressImage(files[0], 24, 0.5);
+    await setDoc(doc(db, "photos", authUser.uid), { photos });
+    await updateDoc(doc(db, "profiles", authUser.uid), { thumb });
+    await loadData();
+    alert('✅ ਫੋਟੋਆਂ ਸੇਵ ਹੋ ਗਈਆਂ!');
+    if (myProfile) openUserDashboard(myProfile);
+  } catch (err) {
+    console.error(err);
+    alert('ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।');
+    btn.disabled = false;
+    btn.innerText = 'ਫੋਟੋਆਂ ਸੇਵ ਕਰੋ';
+  }
+};
+
+// ---------- ਨਵੀਂ ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰਨੀ ----------
+window.submitProfile = async function(e) {
+  e.preventDefault();
+  if (!authUser) {
+    alert('ਪਹਿਲਾਂ Google ਨਾਲ ਲੌਗਇਨ ਕਰੋ।');
+    return;
+  }
+  const btn = document.getElementById('subBtn');
+  const phone = document.getElementById('rPhone').value.trim();
+  const fName = document.getElementById('rFirstName').value.trim();
+  const lName = document.getElementById('rLastName').value.trim();
+  const dob = document.getElementById('rDob').value;
+  const city = document.getElementById('rCity').value.trim();
+  const photoFiles = document.getElementById('rPhotos').files;
+
+  if (!fName || !lName || !dob || !city || !phone) {
+    alert("ਕਿਰਪਾ ਕਰਕੇ ਪਹਿਲਾ ਨਾਮ, ਆਖਰੀ ਨਾਮ, ਜਨਮ ਮਿਤੀ, ਸ਼ਹਿਰ ਅਤੇ ਮੋਬਾਈਲ ਨੰਬਰ ਜ਼ਰੂਰ ਭਰੋ।");
+    return;
+  }
+
+  if (photoFiles.length < 1 || photoFiles.length > 3) {
+    alert("⚠️ ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀਆਂ 1 ਤੋਂ 3 ਫੋਟੋਆਂ ਜ਼ਰੂਰ ਚੁਣੋ!");
+    return;
+  }
+
+  const prefAgeMin = parseInt(document.getElementById('rAgeMin').value, 10);
+  const prefAgeMax = parseInt(document.getElementById('rAgeMax').value, 10);
+  if (!prefAgeMin || !prefAgeMax || prefAgeMin < 18 || prefAgeMax < prefAgeMin) {
+    alert("⚠️ ਕਿਰਪਾ ਕਰਕੇ ਸਾਥੀ ਦੀ ਉਮਰ ਸਹੀ ਭਰੋ (ਘੱਟੋ-ਘੱਟ 18, ਅਤੇ 'ਤੱਕ' ਦੀ ਉਮਰ 'ਤੋਂ' ਨਾਲੋਂ ਘੱਟ ਨਾ ਹੋਵੇ)।");
+    return;
+  }
+
+  const today = new Date();
+  const birthDate = new Date(dob);
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const monthDiff = today.getMonth() - birthDate.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  if (age < 18) {
+    alert("⚠️ ਮਾਫ਼ ਕਰਨਾ! ਇਸ ਵੈੱਬਸਾਈਟ 'ਤੇ ਰਜਿਸਟਰ ਕਰਨ ਲਈ ਘੱਟੋ-ਘੱਟ ਉਮਰ 18 ਸਾਲ ਹੋਣੀ ਲਾਜ਼ਮੀ ਹੈ।");
+    return;
+  }
+
+  btn.innerText = "ਫੋਟੋਆਂ ਤੇ ਡਾਟਾ ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ...";
   btn.disabled = true;
 
   try {
-    await addDoc(collection(db, "profiles"), {
+    const photos = [];
+    for (const file of photoFiles) photos.push(await compressImage(file));
+    const thumb = await compressImage(photoFiles[0], 24, 0.5);
+    const uid = authUser.uid;
+
+    // 1) ਜਨਤਕ ਪ੍ਰੋਫਾਈਲ (ਫ਼ੋਨ, ID, ਜਨਮ ਮਿਤੀ ਇੱਥੇ ਨਹੀਂ)
+    await setDoc(doc(db, "profiles", uid), {
       g: document.getElementById('rGender').value,
-      n: document.getElementById('rName').value.trim(),
-      m: document.getElementById('rMeta').value.trim(),
+      n: `${fName} ${lName}`,
+      m: `${age} Yrs • ${city}`,
       e: document.getElementById('rEdu').value,
       d: document.getElementById('rDegree').value.trim(),
+      caste: document.getElementById('rCaste').value,
+      status: document.getElementById('rStatus').value,
+      income: document.getElementById('rIncome').value.trim(),
+      age: age,
+      prefAgeMin: prefAgeMin,
+      prefAgeMax: prefAgeMax,
       l: document.getElementById('rLoc').value,
-      p: document.getElementById('rPref').value.trim(),
-      idDoc: document.getElementById('rIdDoc').value.trim(),
-      phone: phone,
-      pass: pass,
+      p: document.getElementById('rPref').value.trim() || '—',
+      thumb: thumb,
       approved: false,
-      createdAt: new Date().toISOString()
+      createdAt: Date.now()
+    });
+    // 2) ਸਾਫ਼ ਫੋਟੋਆਂ (ਸਿਰਫ਼ ਮੈਂਬਰ ਦੇਖ ਸਕਦੇ ਹਨ)
+    await setDoc(doc(db, "photos", uid), { photos });
+    // 3) ਨਿੱਜੀ ਜਾਣਕਾਰੀ (ਸਿਰਫ਼ ਯੂਜ਼ਰ ਅਤੇ ਐਡਮਿਨ)
+    await setDoc(doc(db, "private", uid), {
+      email: authUser.email || '',
+      phone: phone,
+      idDoc: document.getElementById('rIdDoc').value.trim(),
+      dob: dob,
+      city: city,
+      firstName: fName,
+      lastName: lName
     });
 
-    alert("🎉 ਮੁਬਾਰਕਾਂ! ਤੁਹਾਡੀ ਪ੍ਰੋਫਾਈਲ ਸਫਲਤਾਪੂਰਵਕ ਜਮ੍ਹਾਂ ਹੋ ਗਈ ਹੈ। ID ਚੈੱਕ ਹੋਣ ਤੋਂ ਬਾਅਦ ਇਹ ਵੈੱਬਸਾਈਟ 'ਤੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।");
+    alert('✅ ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਹੋ ਗਈ! ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਤੋਂ ਬਾਅਦ ਲਾਈਵ ਹੋਵੇਗੀ।');
     document.getElementById('regForm').reset();
+    document.getElementById('photoPreview').innerHTML = '';
     document.getElementById('modal').classList.remove('open');
-    loadFromFirebase();
+    await loadData();
+    if (myProfile) openUserDashboard(myProfile);
   } catch (err) {
-    alert("ਕੋਈ ਤਕਨੀਕੀ ਸਮੱਸਿਆ ਆਈ ਹੈ: " + err.message);
+    console.error(err);
+    alert('ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ। (' + (err.code || '') + ')');
   } finally {
-    btn.innerText = "ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)";
     btn.disabled = false;
+    btn.innerText = 'ਪ੍ਰੋਫਾਈਲ ਜਮ੍ਹਾਂ ਕਰੋ (Save)';
   }
 };
 
-window.adminLogin = function() {
-  const pwd = prompt("ਐਡਮਿਨ ਪਾਸਵਰਡ ਭਰੋ (Admin Password):");
-  if (pwd === "punjabi786") {
-    document.getElementById('admPanel').classList.add('open');
-    loadFromFirebase();
-  } else if (pwd !== null) {
-    alert("❌ ਗਲਤ ਪਾਸਵਰਡ! ਸਿਰਫ਼ ਵੈੱਬਸਾਈਟ ਦਾ ਮਾਲਕ ਹੀ ਇਸ ਨੂੰ ਖੋਲ੍ਹ ਸਕਦਾ ਹੈ।");
-  }
-};
-
+// ---------- ਐਡਮਿਨ ----------
 window.toggleGlobalMode = async function() {
-  paid = !paid;
-  updateModeUI();
-  await setDoc(doc(db, "settings", "appMode"), { paid: paid });
-  render();
+  if (!isAdmin) return;
+  try {
+    paid = !paid;
+    await setDoc(doc(db, "settings", "appMode"), { paid });
+    updateModeUI();
+    render();
+  } catch (err) {
+    paid = !paid;
+    console.error(err);
+    alert('ਮੋਡ ਨਹੀਂ ਬਦਲਿਆ ਜਾ ਸਕਿਆ।');
+  }
 };
 
-function updateModeUI() {
-  document.getElementById('mTxt').innerText = paid ? "Paid Mode (ਪੇਡ)" : "Free Mode (ਮੁਫ਼ਤ)";
-  document.getElementById('mTxt').style.color = paid ? "#fbbf24" : "#4ade80";
-  document.getElementById('tBtn').innerText = paid ? "Free Mode ਚਾਲੂ ਕਰੋ 🎁" : "Paid Mode ਚਾਲੂ ਕਰੋ 💳";
-  document.getElementById('pBox').className = paid ? 'paid show' : 'paid';
-}
+window.closeAdmin = function() {
+  document.getElementById('admPanel').classList.remove('open');
+  if (location.hash === '#admin') history.replaceState(null, '', location.pathname + location.search);
+};
 
-function renderAdminList(dbProfiles) {
+function renderAdmin() {
   const box = document.getElementById('admList');
-  if (!dbProfiles.length) {
-    box.innerHTML = "<p style='font-size:12px;color:#9ca3af;margin-top:8px'>ਅਜੇ ਤੱਕ ਕੋਈ ਨਵੀਂ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਨਹੀਂ ਆਈ।</p>";
-    return;
-  }
-  box.innerHTML = "";
-  dbProfiles.forEach(u => {
-    box.innerHTML += `<div class="adm-card">
-      <div style="font-size:12px">
-        <strong style="color:#fbbf24;font-size:14px">${u.n}</strong> (${u.g === 'girl' ? 'ਲੜਕੀ' : 'ਲੜਕਾ'} • ${u.l})<br>
-        📞 ਫ਼ੋਨ: <strong>${u.phone}</strong> | 🛡️ ID ਪਰੂਫ਼: <strong>${u.idDoc}</strong><br>
-        🎓 ${u.d} | ਸਟੇਟਸ: <span style="color:${u.approved ? '#4ade80' : '#f87171'}">${u.approved ? '✓ Approved' : '⏳ Pending'}</span>
-      </div>
-      <div>
-        ${!u.approved ? `<button onclick="approveUser('${u.id}')" style="background:#10b981;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:bold">✓ Approve</button>` : ''}
-        <button onclick="deleteUser('${u.id}')" style="background:#ef4444;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;margin-left:5px">🗑️ Delete</button>
-      </div>
-    </div>`;
+  const rows = allProfiles.filter(x => !String(x.id).startsWith('s'));
+  box.innerHTML = rows.length ? '' : '<p>ਕੋਈ ਪ੍ਰੋਫਾਈਲ ਨਹੀਂ।</p>';
+  rows.forEach(x => {
+    const pv = privMap[x.id] || {};
+    const row = document.createElement('div');
+    row.className = 'adm-card';
+    row.innerHTML = '<div><strong></strong><br><small></small></div><div></div>';
+    row.querySelector('strong').textContent = x.n + (x.approved ? ' ✓' : ' ⏳');
+    row.querySelector('small').textContent = `${pv.email || '-'} • ${pv.phone || '-'} • ID: ${pv.idDoc || '-'}`;
+
+    const ok = document.createElement('button');
+    ok.className = 'btn-gold';
+    ok.textContent = x.approved ? 'Hide' : 'Approve';
+    ok.onclick = async () => {
+      await updateDoc(doc(db, "profiles", x.id), { approved: !x.approved });
+      await loadData();
+    };
+
+    const del = document.createElement('button');
+    del.textContent = 'Delete';
+    del.style.cssText = 'background:#ef4444;color:#fff;border:none;padding:5px 10px;border-radius:8px;margin-left:6px;cursor:pointer';
+    del.onclick = async () => {
+      if (confirm('ਪੱਕਾ ਡਿਲੀਟ ਕਰਨਾ ਹੈ?')) {
+        await deleteDoc(doc(db, "profiles", x.id));
+        try { await deleteDoc(doc(db, "photos", x.id)); } catch (e) {}
+        try { await deleteDoc(doc(db, "private", x.id)); } catch (e) {}
+        await loadData();
+      }
+    };
+
+    row.lastElementChild.append(ok, del);
+    box.appendChild(row);
   });
 }
 
-window.approveUser = async function(id) {
-  await updateDoc(doc(db, "profiles", id), { approved: true });
-  alert("ਪ੍ਰੋਫਾਈਲ ਮਨਜ਼ੂਰ (Approve) ਹੋ ਗਈ ਹੈ! ਹੁਣ ਇਹ ਵੈੱਬਸਾਈਟ 'ਤੇ ਦਿਖਾਈ ਦੇਵੇਗੀ।");
-  loadFromFirebase();
-};
-
-window.deleteUser = async function(id) {
-  if (confirm("ਕੀ ਤੁਸੀਂ ਪੱਕਾ ਇਸ ਪ੍ਰੋਫਾਈਲ ਨੂੰ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?")) {
-    await deleteDoc(doc(db, "profiles", id));
-    loadFromFirebase();
+// ਐਡਮਿਨ ਪੈਨਲ: ਸਾਈਟ ਦੇ ਲਿੰਕ ਦੇ ਅਖੀਰ ਤੇ  #admin  ਲਗਾਓ ਅਤੇ ਐਡਮਿਨ Gmail ਨਾਲ ਲੌਗਇਨ ਕਰੋ
+function checkAdmin() {
+  const panel = document.getElementById('admPanel');
+  if (location.hash === '#admin' && isAdmin) {
+    panel.classList.add('open');
+    renderAdmin();
+  } else {
+    panel.classList.remove('open');
   }
-};
-
-loadFromFirebase();
+}
+window.addEventListener('hashchange', checkAdmin);
 </script>
 </body>
 </html>
