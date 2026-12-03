@@ -258,6 +258,7 @@ const db = getFirestore(app);
 let g = 'girl';
 let paid = false;
 let isLoginMode = false;
+let currentUser = null;
 
 // ਯੂਜ਼ਰ ਦਾ ਲਿਖਿਆ ਟੈਕਸਟ ਸੁਰੱਖਿਅਤ ਬਣਾਉਣ ਲਈ (XSS ਤੋਂ ਬਚਾਅ)
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -418,8 +419,43 @@ window.openUserDashboard = function(u) {
       ਸਟੇਟਸ: ${u.approved ? '✓ ਮਨਜ਼ੂਰ (ਵੈੱਬਸਾਈਟ ਤੇ ਲਾਈਵ ਹੈ)' : '⏳ ਐਡਮਿਨ ਦੀ ਮਨਜ਼ੂਰੀ ਬਾਕੀ ਹੈ'}
     </div>
   `;
+  currentUser = u;
+  if (!String(u.id).startsWith('s')) {
+    box.insertAdjacentHTML('beforeend', `
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid #fecdd3">
+        <label class="f-lbl">📸 ਫੋਟੋਆਂ ਜੋੜੋ / ਬਦਲੋ (2 ਤੋਂ 3 ਫੋਟੋਆਂ, ਪੁਰਾਣੀਆਂ ਦੀ ਥਾਂ ਨਵੀਆਂ ਲੱਗਣਗੀਆਂ):</label>
+        <input type="file" id="dashPhotos" accept="image/*" multiple style="background:#fff;padding:6px">
+        <button id="dashPhotoBtn" onclick="updatePhotos()" class="b-log" style="width:100%;padding:9px;font-size:14px">ਫੋਟੋਆਂ ਸੇਵ ਕਰੋ</button>
+      </div>`);
+  }
   dash.style.display = 'block';
   dash.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.updatePhotos = async function() {
+  if (!currentUser) return;
+  const files = document.getElementById('dashPhotos').files;
+  if (files.length < 2 || files.length > 3) {
+    alert("⚠️ ਕਿਰਪਾ ਕਰਕੇ 2 ਤੋਂ 3 ਫੋਟੋਆਂ ਚੁਣੋ!");
+    return;
+  }
+  const btn = document.getElementById('dashPhotoBtn');
+  btn.disabled = true;
+  btn.innerText = "ਫੋਟੋਆਂ ਸੇਵ ਹੋ ਰਹੀਆਂ ਹਨ...";
+  try {
+    const photos = [];
+    for (const file of files) photos.push(await compressImage(file));
+    await updateDoc(doc(db, "profiles", currentUser.id), { photos });
+    await loadFromFirebase();
+    const fresh = allProfiles.find(x => x.id === currentUser.id);
+    alert('✅ ਫੋਟੋਆਂ ਸੇਵ ਹੋ ਗਈਆਂ!');
+    if (fresh) openUserDashboard(fresh);
+  } catch (err) {
+    console.error(err);
+    alert('ਕੁਝ ਗਲਤ ਹੋ ਗਿਆ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।');
+    btn.disabled = false;
+    btn.innerText = 'ਫੋਟੋਆਂ ਸੇਵ ਕਰੋ';
+  }
 };
 
 window.logoutUser = function() {
