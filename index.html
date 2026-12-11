@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+  <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="logo.png">
@@ -12,6 +12,11 @@
 <meta property="og:image" content="https://punjabi-rishte.com/couple.jpg">
 <link rel="canonical" href="https://punjabi-rishte.com/">
 <title>Punjabi-Rishte.com – Trusted Punjabi Matrimony</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#111827">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PunjabiRishte">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',sans-serif}
 body{background:#f3f4f6;color:#1f2937}
@@ -1713,5 +1718,14 @@ window.onLangChange = function() {
 };
 </script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f9548568692e42bc94f1d5e5b1e41c1f"}'></script><!-- End Cloudflare Web Analytics -->
+
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (e) { console.log('SW error', e); });
+  });
+}
+</script>
 </body>
 </html>
